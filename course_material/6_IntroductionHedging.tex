@@ -1,0 +1,1618 @@
+
+%------------------------------------------------
+\subsection{What is Hedging?}
+%------------------------
+
+\begin{frame}{What is Hedging?}
+	
+	\textbf{Definition:}
+	\begin{itemize}
+		\item Hedging = reducing risk by taking offsetting positions
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Important:}
+	\begin{itemize}
+		\item Not about eliminating all risk
+		\item Trade-off: risk reduction vs cost (and foregone upside)
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Examples:}
+	\begin{itemize}
+		\item Equity portfolio hedged with index futures
+		\item Bond portfolio hedged with interest rate derivatives
+		\item Options hedged dynamically using underlying (delta-hedge)
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Objective}
+		Reduce exposure to \textbf{unwanted risk factors} while retaining desired exposures.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Hedging vs. Speculation vs. Arbitrage}
+	
+	\textbf{Same instruments — different objectives:}
+	
+	\vspace{0.5em}
+	
+	\begin{itemize}
+		\item \textbf{Hedging:}
+		\begin{itemize}
+			\item Reduce or eliminate risk
+			\item Example: airline hedging fuel prices
+		\end{itemize}
+		
+		\vspace{0.3em}
+		
+		\item \textbf{Speculation:}
+		\begin{itemize}
+			\item Take risk to generate profit
+			\item Example: directional bet on oil prices
+		\end{itemize}
+		
+		\vspace{0.3em}
+		
+		\item \textbf{Arbitrage:}
+		\begin{itemize}
+			\item Exploit price differences (no risk in theory)
+			\item Example: mispricing between spot and futures
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Insight}
+		It is not the instrument that matters — it is the \textbf{purpose of the position}.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Why Hedge?}
+	
+	\textbf{Firms and investors hedge to:}
+	\begin{itemize}
+		\item Reduce earnings and portfolio volatility
+		\item Protect against adverse market movements
+		\item Improve risk-adjusted returns
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Examples:}
+	\begin{itemize}
+		\item Airline hedging fuel prices
+		\item Exporter hedging exchange rates
+		\item Asset manager hedging market downturns
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Idea}
+		Hedging transforms uncertain outcomes into more predictable ones. Focus on which risks to take or avoid.
+	\end{block}
+\end{frame}
+
+\begin{frame}{Types of Risk Exposures}
+	
+	\textbf{Financial assets are exposed to different risk factors:}
+	
+	\vspace{0.3em}
+	
+	\begin{itemize}
+		\item \textbf{Equity risk:} equity price movements (Beta / Delta)
+		\item \textbf{Interest rate risk:} yield changes (Duration)
+		\item \textbf{Volatility risk:} changes in implied volatility (Vega)
+		\item \textbf{Credit risk:} default risk and spreads
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Question}
+		Which risk factor do we want to hedge?
+	\end{block}
+\end{frame}
+
+\begin{frame}{General Hedging Framework}
+	
+	\textbf{Identify the risk factor}
+	\begin{itemize}
+		\item Market, interest rates, volatility, etc.
+	\end{itemize}
+	
+	\vspace{0.3em}
+	
+	\textbf{Measure exposure}
+	\begin{itemize}
+		\item Sensitivities (Beta, Duration, Delta, Vega)
+	\end{itemize}
+	
+	\vspace{0.3em}
+	
+	\textbf{Hedge the exposure}
+	\begin{itemize}
+		\item Take offsetting position in a related instrument
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\[
+	\textbf{Goal:} \quad \text{Sensitivity wrt risk factor} = 0
+	\]
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Idea}
+		All hedging problems reduce to neutralizing sensitivities to risk factors.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Hedging as Risk Neutralization}
+	
+	\textbf{Before hedging:}
+	\begin{itemize}
+		\item Portfolio value fluctuates with risk factor
+	\end{itemize}
+	
+	\vspace{0.3em}
+	
+	\textbf{After hedging:}
+	\begin{itemize}
+		\item Opposing position offsets movements
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\[
+	\text{Gain in hedge} \approx \text{Loss in portfolio}
+	\]
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Intuition}
+		Hedging works by creating offsetting exposures.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Static vs. Dynamic Hedging}
+	
+	\textbf{Static hedging:}
+	\begin{itemize}
+		\item Hedge is set once and held
+		\item Example: beta hedge using futures
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Dynamic hedging:}
+	\begin{itemize}
+		\item Hedge is adjusted over time
+		\item Example: delta hedging of options (delta changes )
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Trade-off:}
+	\begin{itemize}
+		\item Static: simple, but less precise
+		\item Dynamic: more accurate, but costly
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Insight}
+		Some assets (e.g. options) require \textbf{dynamic hedging} because sensitivities change over time.
+	\end{block}
+	
+\end{frame}
+
+\subsection{Equity Hedging}
+
+\begin{frame}{Equity Hedging: Risk Decomposition}
+	
+	\textbf{Equity portfolio risks:}
+	\begin{itemize}
+		\item Market risk (systematic)
+		\item Sector risk
+		\item Idiosyncratic (stock-specific) risk
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Return decomposition:}
+	\[
+	r_P = \alpha + \beta r_M + \varepsilon
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item $\beta r_M$: market-driven return (systematic risk)
+		\item $\varepsilon$: idiosyncratic component
+	\end{itemize}
+	
+	\begin{block}{Idea}
+		Hedging targets \textbf{systematic risk}, not idiosyncratic risk.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Beta as a Hedging Sensitivity}
+	
+	\textbf{Definition:}
+	\[
+	\beta = \frac{\text{Cov}(r_P, r_M)}{\text{Var}(r_M)}
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Measures sensitivity to market movements
+		\item $\beta = 1$: moves with the market
+		\item $\beta > 1$: amplified exposure
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Analogy}
+		Beta is the \textbf{equity equivalent of delta (options)} and duration (bonds).
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Beta Hedging}
+	
+	\textbf{Goal:} eliminate market exposure
+	\[
+	\beta_{\text{net}} = 0
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Hedge using index futures}
+	
+	\[
+	h = \beta \cdot \frac{V_P}{V_F}
+	\]
+	
+	\vspace{0.3em}
+	
+	\begin{itemize}
+		\item $V_P$: portfolio value
+		\item $V_F$: value of one futures contract
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Position:}
+	\begin{itemize}
+		\item Long portfolio $\Rightarrow$ short $h$ futures
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Interpretation: Beta-Neutral Portfolio}
+	
+	\textbf{Before hedging:}
+	\begin{itemize}
+		\item Portfolio value depends on market movements
+	\end{itemize}
+	
+	\vspace{0.3em}
+	
+	\textbf{After hedging:}
+	\begin{itemize}
+		\item Market exposure is neutralized
+		\item Returns driven by $\alpha$ and idiosyncratic risk
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\[
+	r_P^{\text{hedged}} \approx \alpha + \varepsilon
+	\]
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Insight}
+		Beta hedging removes \textbf{systematic risk}, not total risk.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Exercise: Beta Hedging}
+	
+	\textbf{Given:}
+	
+	\[
+	\beta = 1.3, \quad V_P = 5{,}000{,}000
+	\]
+	
+	\[
+	V_F = 250{,}000
+	\]
+	
+	\vspace{0.3em}
+	
+	\textbf{Task:}
+	\begin{itemize}
+		\item Compute the hedge ratio to achieve beta neutrality.
+		\item Determine the number of futures position required.
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Solution:}
+	
+	\[
+	h = 1.3 \cdot \frac{5{,}000{,}000}{250{,}000} = 26
+	\]
+	
+	\vspace{0.3em}
+	
+	\textbf{Hedging position:}
+	\begin{itemize}
+		\item Short 26 index futures
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Limitations of Beta Hedging}
+	
+	\textbf{Beta hedging is not perfect:}
+	
+	\begin{itemize}
+		\item Beta is estimated (measurement error)
+		\item Beta may change over time
+		\item Futures may not perfectly track the portfolio
+	\end{itemize}
+	
+	\vspace{0.5em}
+	Beta is an \textbf{approximation}. Residual risk remains.
+\end{frame}
+
+\begin{frame}{Limitations of Beta Hedging: Apple vs. S\&P 500 Index}
+	\includegraphics[width=\textwidth]{6_IntroductionHedging/RollingBetaHedging.pdf}
+\end{frame}
+
+\subsection{Fixed Income Hedging}
+
+\begin{frame}{Fixed Income Hedging: Interest Rate Risk}
+	
+	\textbf{Main risk:} changes in interest rates
+	
+	\vspace{0.3em}
+	
+	Bond prices move inversely with yields:
+	\[
+	\Delta P \approx -D_{\text{mod}} \cdot P \cdot \Delta y
+	\]
+	
+	\vspace{0.3em}
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Modified duration $D_{\text{mod}}$ measures sensitivity to yield changes
+		\item Higher duration $\Rightarrow$ larger price impact
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Key idea}
+		Hedging aims to eliminate exposure to changes in interest rates.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Interest Rate Risk: Modified Duration}
+	
+	\begin{itemize}
+		\item Measures \textbf{relative (percentage) change} in bond price when yields change
+		\item Definition:
+	\end{itemize}
+	
+	\[
+	D_{\text{mod}} = -\frac{1}{P}\frac{\partial P}{\partial y}
+	\]
+	
+	\begin{itemize}
+		\item Interpretation:
+		\begin{itemize}
+			\item If $D_{\text{mod}} = 5$, a +1\% increase in yields $\Rightarrow$ approx. -5\% price change
+		\end{itemize}
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Modified Duration}
+	\centering
+	\resizebox{0.75\textwidth}{!}{
+	\begin{tikzpicture}[>=Stealth, x=1.0cm, y=0.055cm]
+		
+		% ---------- Parameters ----------
+		% True price curve: P(y) = 100 * exp(-k*(y-9))
+		% Tangent at y=9: L(y) = 100 - 100*k*(y-9)
+		\def\k{0.18}
+		
+		% Axis ranges
+		\def\xmin{3.5} \def\xmax{14}
+		\def\ymin{55}  \def\ymax{165}
+		
+		% ---------- Axes ----------
+		\draw[->, thick] (\xmin,\ymin) -- (\xmax,\ymin) node[right] {\small y};
+		\draw[->, thick] (\xmin,\ymin) -- (\xmin,\ymax) node[above] {\small Price};
+		
+		% x-axis ticks
+		\foreach \x in {4,5,6,7,8,9,10,11,12,13}{
+			\draw (\x,\ymin) -- (\x,\ymin-1.5);
+			\node[below, font=\scriptsize] at (\x,\ymin-1.5) {\x};
+		}
+		
+		% y-axis: mark 100
+		\node[left, font=\scriptsize] at (\xmin,100) {100};
+		
+		% Dotted guide lines from (9,100)
+		\draw[dotted] (9,\ymin) -- (9,100) -- (\xmin,100);
+		
+		% ---------- Curve and tangent ----------
+		\draw[thick, smooth, samples=100, domain=4.7:13.3]
+		plot (\x, {100*exp(-\k*(\x-9))});
+		
+		\draw[thick, dashed, domain=4.7:13.3]
+		plot (\x, {100 - 100*\k*(\x - 9)});
+		
+		% ---------- Shaded estimation-error regions ----------
+		\begin{scope}
+			\clip (4.7,\ymin) rectangle (9,\ymax);
+			\fill[gray!35, opacity=0.7]
+			plot[smooth, samples=80, domain=4.7:9] (\x, {100*exp(-\k*(\x-9))})
+			-- plot[samples=80, domain=9:4.7] (\x, {100 - 100*\k*(\x - 9)})
+			-- cycle;
+		\end{scope}
+		
+		\begin{scope}
+			\clip (9,\ymin) rectangle (13.3,\ymax);
+			\fill[gray!35, opacity=0.7]
+			plot[smooth, samples=80, domain=9:13.3] (\x, {100*exp(-\k*(\x-9))})
+			-- plot[samples=80, domain=13.3:9] (\x, {100 - 100*\k*(\x - 9)})
+			-- cycle;
+		\end{scope}
+		
+		% ---------- Labels with leader lines ----------
+		
+		% Present-value curve (right, solid)
+		\node[align=left, font=\scriptsize] (bwlbl) at (12,85)
+		{Price from\\present-value\\concept};
+		
+		% Modified Duration estimate (right, dashed)
+		\node[align=left, font=\scriptsize] (mdlbl) at (9.2,64)
+		{Price estimated via\\Modified Duration};
+		
+	\end{tikzpicture}}
+\end{frame}
+
+\begin{frame}{Interest Rate Risk: DV01 (dollar value sensitivity)}
+	
+	\begin{itemize}
+		\item Measures \textbf{absolute price change} for a 1 basis point move in yields
+		\item Definition:
+	\end{itemize}
+	
+	\[
+	\text{DV01} = -\frac{\partial P}{\partial y} \cdot 0.0001
+	\]
+	
+	\begin{itemize}
+		\item Interpretation:
+		\begin{itemize}
+			\item If DV01 = 42, a +1 bp increase in yield $\Rightarrow$ -€0.42 per €100 notional (or -\$42 per \$10,000, depending on scaling)
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.4cm}
+	
+	\textbf{Link between $D_{\text{mod}}$ and DV01}
+	
+	\[
+	\text{DV01} = D_{\text{mod}} \times P \times 0.0001
+	\]
+	
+	\vspace{0.2cm}
+	
+	\textbf{Intuition:}
+	\begin{itemize}
+		\item Duration = \textit{percentage sensitivity (risk per unit)}
+		\item DV01 = \textit{P\&L sensitivity (risk in euros/dollars)}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Fixed Income Hedging Instruments}
+	
+	\textbf{Common hedging instruments:}
+	\begin{itemize}
+		\item Treasury futures
+		\item Bond futures
+		\item Interest rate swaps
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Typical strategy:}
+	\begin{itemize}
+		\item Long bond portfolio $\Rightarrow$ short futures
+		\item Receive fixed in swaps to hedge rising rates
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Note:}
+	\begin{itemize}
+		\item Futures are often used as \textbf{proxy hedges}
+		\item Exact matching instruments may not exist
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Duration as a Hedging Tool}
+	
+	\textbf{Hedging principle:}
+	\[
+	\text{Choose positions such that total duration exposure} = 0
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Hedge ratio:}
+	\[
+	N = \frac{D_P V_P}{D_H V_H}
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Match duration-weighted exposures
+		\item Offset bond risk with futures or swaps
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Exercise: Duration Hedging}
+	
+	\textbf{Given:}
+	
+	Bond portfolio:
+	\[
+	V_P = 2{,}000{,}000, \quad D_P = 6
+	\]
+	
+	Treasury futures:
+	\[
+	V_F = 100{,}000, \quad D_F = 8
+	\]
+	
+	\vspace{0.3em}
+	
+	\textbf{Task:} Compute number of futures contracts for a duration hedge.
+	
+	\vspace{0.5em}
+	
+	\textbf{Solution:}
+	
+	\[
+	N = \frac{D_P V_P}{D_F V_F}
+	= \frac{6 \cdot 2{,}000{,}000}{8 \cdot 100{,}000}
+	= 15
+	\]
+	
+	\vspace{0.3em}
+	
+	\textbf{Hedging position:}
+	\begin{itemize}
+		\item Sell 15 futures contracts
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Why Duration Hedging Works}
+	
+	\textbf{Before hedging:}
+	\begin{itemize}
+		\item Bond loses value when yields increase
+	\end{itemize}
+	
+	\vspace{0.3em}
+	
+	\textbf{After hedging:}
+	\begin{itemize}
+		\item Futures position gains when yields increase
+		\item Opposite exposures offset each other
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\[
+	\Delta P_{\text{portfolio}} \approx 0 \quad \text{(for small parallel shifts)}
+	\]
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Key insight}
+		Duration hedging removes \textbf{first-order interest rate risk}.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Duration Hedging Example}
+	
+	\textbf{Hedged Portfolio Return:}
+	\[
+	r_{\text{hedged}} = r_{\text{bond}} - (\text{Hedge Ratio}) \cdot r_{\text{futures}}
+	\]
+	
+	\vspace{0.5cm}
+	\begin{center}
+		\includegraphics[width=0.7\textwidth]{6_IntroductionHedging/InterestRateHedging.pdf}
+	\end{center}
+	
+	\centering
+	\tiny
+	\begin{itemize}
+		\item Black line: hedged portfolio (lower volatility)
+		\item Hedge reduces exposure to parallel yield shifts
+		\item Residual risk: non-parallel shifts and convexity
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Limitations of Duration Hedging}
+
+	\textbf{Duration hedging is not perfect:}
+	
+	\begin{itemize}
+		\item Only exact for \textbf{parallel yield curve shifts}
+	\end{itemize}
+	
+	\begin{tikzpicture}[>=Stealth, x=0.5cm, y=0.8cm]
+		
+		% Axis ranges
+		\def\xmin{0}  \def\xmax{16}
+		\def\ymin{0}  \def\ymax{6.5}
+		
+		% ---------- Axes ----------
+		\draw[->, thick] (\xmin,\ymin) -- (\xmax,\ymin) node[right] {\small Maturity (years)};
+		\draw[->, thick] (\xmin,\ymin) -- (\xmin,\ymax) node[above] {\small Yield (\%)};
+		
+		% x-axis ticks
+		\foreach \x in {1,3,5,7,10,15}{
+			\draw (\x,\ymin) -- (\x,\ymin-0.1);
+			\node[below, font=\scriptsize] at (\x,\ymin-0.1) {\x};
+		}
+		% y-axis ticks
+		\foreach \y in {1,2,3,4,5,6}{
+			\draw (\xmin,\y) -- (\xmin-0.15,\y);
+			\node[left, font=\scriptsize] at (\xmin-0.15,\y) {\y};
+		}
+		
+		% ---------- Original yield curve ----------
+		% Typical upward-sloping curve: y(t) = a - b*exp(-c*t)
+		\draw[thick, blue, smooth, samples=80, domain=0.3:15.5]
+		plot (\x, {3.5 - 2.2*exp(-0.25*\x)});
+		\node[blue, font=\scriptsize, right] at (15.5,{3.5 - 2.2*exp(-0.25*15.5)}) {Original};
+		
+		% ---------- Shifted yield curve (uniform +1%) ----------
+		\draw[thick, red, dashed, smooth, samples=80, domain=0.3:15.5]
+		plot (\x, {4.5 - 2.2*exp(-0.25*\x)});
+		\node[red, font=\scriptsize, right] at (15.5,{4.5 - 2.2*exp(-0.25*15.5)}) {Shifted (+1\%)};
+		
+		% ---------- Arrows showing uniform shift ----------
+		\foreach \x in {1,3,5,7,10,13}{
+			\draw[->, thick, gray!70]
+			(\x,{3.5 - 2.2*exp(-0.25*\x) + 0.05}) --
+			(\x,{4.5 - 2.2*exp(-0.25*\x) - 0.05});
+		}
+		
+		% ---------- Annotation ----------
+		\node[align=center, font=\scriptsize, draw=gray, rounded corners, fill=gray!10]
+		at (7.5,6.0) {All maturities shift by the same amount ($+1\%$)};
+		
+	\end{tikzpicture}
+	
+\end{frame}
+
+\begin{frame}{Limitations of Duration Hedging}
+	\textbf{Duration hedging is not perfect:}
+	\begin{itemize}
+		\item Yield curve changes are often non-parallel
+	\end{itemize}
+	
+	\begin{tikzpicture}[>=Stealth, x=0.5cm, y=0.8cm]
+		
+		% Axis ranges
+		\def\xmin{0}  \def\xmax{16}
+		\def\ymin{0}  \def\ymax{6.5}
+		
+		% ---------- Axes ----------
+		\draw[->, thick] (\xmin,\ymin) -- (\xmax,\ymin) node[right] {\small Maturity (years)};
+		\draw[->, thick] (\xmin,\ymin) -- (\xmin,\ymax) node[above] {\small Yield (\%)};
+		
+		% x-axis ticks
+		\foreach \x in {1,3,5,7,10,15}{
+			\draw (\x,\ymin) -- (\x,\ymin-0.1);
+			\node[below, font=\scriptsize] at (\x,\ymin-0.1) {\x};
+		}
+		% y-axis ticks
+		\foreach \y in {1,2,3,4,5,6}{
+			\draw (\xmin,\y) -- (\xmin-0.15,\y);
+			\node[left, font=\scriptsize] at (\xmin-0.15,\y) {\y};
+		}
+		
+		% ---------- Original yield curve ----------
+		\draw[thick, blue, smooth, samples=80, domain=0.3:15.5]
+		plot (\x, {3.5 - 2.2*exp(-0.25*\x)});
+		\node[blue, font=\scriptsize, right] at (15.5,{3.5 - 2.2*exp(-0.25*15.5)}) {Original};
+		
+		% ---------- New yield curve: short end down, long end up (steepening) ----------
+		% y_new(t) = y_old(t) + shift(t), where shift(t) goes from -0.6 at t=0 to +1.5 at t=15
+		% Use linear shift for simplicity: shift(t) = -0.6 + 0.14*t
+		\draw[thick, red, dashed, smooth, samples=80, domain=0.3:15.5]
+		plot (\x, {3.5 - 2.2*exp(-0.25*\x) + (-0.6 + 0.14*\x)});
+		\node[red, font=\scriptsize, right] at (15.5,{3.5 - 2.2*exp(-0.25*15.5) + (-0.6 + 0.14*15.5)}) {New};
+		
+		% ---------- Arrows showing non-uniform shift ----------
+		% Short end: arrows point DOWN
+		\foreach \x in {1,3}{
+			\draw[->, thick, gray!70]
+			(\x,{3.5 - 2.2*exp(-0.25*\x) - 0.05}) --
+			(\x,{3.5 - 2.2*exp(-0.25*\x) + (-0.6 + 0.14*\x) + 0.05});
+		}
+		% Middle and long end: arrows point UP (increasing size)
+		\foreach \x in {5,7,10,13}{
+			\draw[->, thick, gray!70]
+			(\x,{3.5 - 2.2*exp(-0.25*\x) + 0.05}) --
+			(\x,{3.5 - 2.2*exp(-0.25*\x) + (-0.6 + 0.14*\x) - 0.05});
+		}
+		
+		% ---------- Annotation ----------
+		\node[align=center, font=\scriptsize, draw=gray, rounded corners, fill=gray!10]
+		at (7.5,6.0)
+		{Short rates fall, long rates rise --- the curve steepens};
+		
+	\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Limitations of Duration Hedging}
+	
+	\textbf{Duration hedging is not perfect:}
+	\begin{itemize}
+		\item Convexity differences create residual risk
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Duration Approximation with convexity:}
+	\[
+	\Delta P \approx -D \cdot \Delta y + \frac{1}{2} C (\Delta y)^2
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Implications:}
+	\begin{itemize}
+		\item Duration hedge fails for large yield changes
+		\item Convexity differences create residual risk
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Analogy to options}
+		Duration is a \textbf{first-order approximation} (like delta).  
+		Convexity plays the role of gamma.
+	\end{block}
+	
+\end{frame}
+
+
+\begin{frame}{Interest Rate Exposure: Fixed vs. Floating}
+	
+	\textbf{Two types of interest rate exposure:}
+	
+	\vspace{0.5em}
+	
+	\textbf{Fixed-rate position:}
+	\begin{itemize}
+		\item Cash flows are fixed
+		\item Value decreases when interest rates rise
+		\item \textbf{Negative exposure to rate increases}
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Floating-rate position:}
+	\begin{itemize}
+		\item Cash flows adjust with market rates
+		\item Value relatively insensitive to rate changes
+		\item \textbf{Near-zero duration}
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Idea}
+		Hedging often means transforming fixed-rate exposure into floating-rate exposure or vice versa.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Hedging with Interest Rate Swaps}
+	
+	\textbf{Interest rate swap:}
+	\begin{itemize}
+		\item Exchange fixed payments for floating payments
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Typical hedge:}
+	\begin{itemize}
+		\item Long fixed-rate bond $\Rightarrow$ receive fixed, pay floating
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Effect:}
+	\begin{itemize}
+		\item Fixed bond cash flows + swap $\approx$ floating-rate position
+		\item Reduces sensitivity to interest rate changes
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Intuition}
+		The swap cancels fixed payments and replaces them with floating ones.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Hedging with Interest Rate Swaps (Illustration)}
+	
+	\centering
+	\begin{tikzpicture}[
+		>=stealth,
+		node distance=3cm,
+		every node/.style={font=\small},
+		box/.style={draw, rectangle, rounded corners, minimum width=2cm, minimum height=1cm}
+		]
+		
+		% Nodes
+		\node[box, fill=blue!15, draw=blue] (investor) {Investor};
+		
+		\node[box, left=1.5cm of investor] (bond) {Bond};
+		\node[box, right=1.5cm of investor] (swap) {Swap};
+		
+		% Bond arrow
+		\draw[->, thick] (bond.east) -- node[above]{Fixed} (investor.west);
+		
+		% Swap arrows (with vertical offset)
+		\draw[->, thick] ([yshift=4pt]swap.west) -- node[above]{Floating} ([yshift=4pt]investor.east);
+		\draw[->, thick] ([yshift=-4pt]investor.east) -- node[below]{Fixed} ([yshift=-4pt]swap.west);
+		
+		% Net effect
+		\node[below=1cm of investor] {\textbf{Net effect: Floating-rate exposure}};
+		
+	\end{tikzpicture}
+	
+	\vspace{0.5em}
+	
+	\begin{itemize}
+		\item Fixed (bond) + fixed (swap) $\Rightarrow$ cancel
+		\item Remaining exposure: floating
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Exercise: Hedging with a Swap}
+	
+	\textbf{Given:}
+	
+	\begin{itemize}
+		\item Fixed-rate bond portfolio:
+		\[
+		V_P = 5{,}000{,}000, \quad D_P = 5
+		\]
+		
+		\item Interest rate swap:
+		\begin{itemize}
+			\item Notional = 1{,}000{,}000
+			\item Duration of swap (fixed leg): $D_S = 4$
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Task:}
+	\begin{itemize}
+		\item How many swaps are needed to hedge interest rate risk?
+		\item Should you pay or receive fixed?
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Solution: Hedging with a Swap}
+	
+	\textbf{Step 1: Compute exposure}
+	
+	\[
+	D_P V_P = 5 \cdot 5{,}000{,}000 = 25{,}000{,}000
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Step 2: Hedge ratio}
+	
+	\[
+	N = \frac{D_P V_P}{D_S \cdot \text{Notional}}
+	= \frac{25{,}000{,}000}{4 \cdot 1{,}000{,}000}
+	= 6.25
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Step 3: Position}
+	
+	\begin{itemize}
+		\item Enter $\approx 6$ swaps
+		\item \textbf{Pay fixed, receive floating}
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Interpretation}
+		The swap offsets the fixed-rate exposure, creating a synthetic floating-rate position.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Interest-Rate Swaps (LSEG Workspace on 17.04.2026)}
+	
+	\begin{minipage}{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{6_IntroductionHedging//IRS_Swap_Curve.png}
+		\vspace{0.3cm}
+		
+		{\small Swap Curve}
+	\end{minipage}
+	\hfill
+	\begin{minipage}{0.49\textwidth}
+		\centering
+		\includegraphics[width=0.6\textwidth]{6_IntroductionHedging//IRS_Swap_Pricing.png}
+		\vspace{0.3cm}
+		
+		{\small Swap Pricing}
+	\end{minipage}
+\end{frame}
+
+\begin{frame}{Exercise: Hedge Using Swap DV01}
+	
+	\textbf{From LSEG:}
+	\begin{itemize}
+		\item DV01 (10Y swap, €100M): €8,048
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Assume you are given:}
+	\begin{itemize}
+		\item Bond portfolio DV01: €40,000
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Task:}
+	\begin{itemize}
+		\item How many swaps are needed to hedge?
+	\end{itemize}
+	
+	\textbf{Solution}:
+	
+	\[
+	N = \frac{40,000}{8,048} \approx 5
+	\]
+	
+\end{frame}
+
+% Concept of Hedging & Risk Exposures Across Asset Classes
+
+% Equity Hedging (beta, factors)
+
+% Fixed Income Hedging (Duration, Curve)
+
+% Options Hedging
+
+\subsection{Option Hedging}
+
+\begin{frame}{Option Price Approximation via Taylor Expansion}
+	
+	\textbf{Taylor Approximation:}
+	\vspace{0.2em}
+	\begin{equation*}
+		\Delta V \approx
+		\underbrace{\delta \cdot \Delta S}_{\text{Delta}}
+		+ \underbrace{\frac{1}{2}\Gamma \cdot (\Delta S)^2}_{\text{Gamma}}
+		+ \underbrace{\theta \cdot \Delta t}_{\text{Theta}}
+		+ \underbrace{\nu \cdot \Delta\sigma}_{\text{Vega}}
+		+ \underbrace{\rho \cdot \Delta r}_{\text{Rho}}
+	\end{equation*}
+	\vspace{0.2em}
+	\begin{center}
+		\renewcommand{\arraystretch}{1}
+		\begin{tabular}{cll}
+			\hline
+			\textbf{Greek} & \textbf{Driver} & \textbf{Sign (Call / Put)} \\
+			\hline
+			$\delta$ & Underlying $\Delta S$    & $(0,+1)$ \quad $(-1, 0)$ \\
+			$\Gamma$ & Curvature $(\Delta S)^2$ & $> 0$ \quad $> 0$ \\
+			$\theta$ & Time decay $\Delta t$    & $< 0$ \quad $< 0$ \\
+			$\nu$    & Volatility $\Delta\sigma$& $> 0$ \quad $> 0$ \\
+			$\rho$   & Interest rate $\Delta r$ & $> 0$ \quad $< 0$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+
+	\vspace{0.5em}
+	\footnotesize
+	$\Gamma$ is identical for calls and puts with same strike and expiry (put-call parity).
+	The factor $\tfrac{1}{2}$ (next to $\Gamma$) arises directly from the Taylor expansion.
+	
+\end{frame}
+
+%--- Slide 2 ------------------------------------------------------------------
+\begin{frame}{Greeks and Hedging}
+	
+	\textbf{Hedging Intuition:}
+	\vspace{0.3em}
+	\begin{itemize}
+		\setlength\itemsep{0.7em}
+		\item \textbf{Delta hedge}: take an offsetting position in the underlying $S$
+		to neutralise first-order exposure $\delta \cdot \Delta S$
+		\item \textbf{Gamma hedge}: add a second option position to neutralise
+		curvature; a delta-only hedge deteriorates as $S$ moves
+		\item \textbf{Vega hedge}: match volatility exposure across positions to
+		protect against changes in implied volatility $\Delta\sigma$
+		\item \textbf{Theta}: not hedged directly — represents the known, deterministic
+		cost of holding an option position over time
+		\item \textbf{Rho}: relevant for longer-dated options; hedge via
+		interest rate derivatives if necessary
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Exercise 1: Impact of Price Change}
+	A dealer has \textbf{sold} 2,000 European calls with 
+	$\delta=0.62$ and $\Gamma=0.018$.
+	\begin{enumerate}
+		\item Estimate the gain/loss for a \$1 price increase using delta only.
+		\item Improve the estimate using delta and gamma.
+		\item Explain why gamma improves the estimate.
+	\end{enumerate}
+	\vspace{0.5cm}
+	\textbf{Solution} \\
+	\begin{itemize}
+		\item Delta-only: $2000 \cdot 0.62 = 1240$ loss.
+		\item Delta-gamma:
+		\[
+		1240 + 0.5\cdot(2000\cdot 0.018)\cdot 1^2 = 1258.
+		\]
+		\item Gamma captures curvature $\Rightarrow$ more accurate.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Exercise 2: Delta Hedging}
+	A trader is short 500 calls, each with $\delta=0.58$ and $\Gamma=0.02$.
+	\begin{enumerate}
+		\item How many shares are needed to delta-hedge? Does the trader need to buy (go long) or sell (go short) the shares?
+		\item Assume the trader has delta-hedged the calls. Estimate the P\&L if the stock rises by 2\$.
+	\end{enumerate}
+	
+	\textbf{Solution} \\
+	\begin{itemize}
+		\item Hedge = $500 \cdot 0.58 = 290$ shares long.
+		\item P\&L approx (only $\Gamma$ relevant, since $\delta$-hedged) = 
+		\[
+		-500 \cdot \frac{1}{2} \cdot 0.02 \cdot (2)^2 = -20.
+		\]
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 3: Delta--Gamma Hedging}
+	\footnotesize
+	\textbf{Assume you are given a portfolio with the following exposures:}
+	\[
+	\delta = -50, \qquad \Gamma = 4
+	\]
+	
+	\textbf{You have two hedging instruments available:}
+	
+	\begin{itemize}
+		\item Stock: $(\delta, \Gamma) = (1, 0)$
+		\item Option: $(\delta, \Gamma) = (0.70, 1.2)$
+	\end{itemize}
+	
+	\textbf{Goal:} Find positions $x$ (stock) and $y$ (option) such that total $\delta = 0$ and $\Gamma = 0$.
+	
+	\vspace{0.1em}
+	\textbf{Solution:}
+	
+	\[
+	\begin{cases}
+		-50 + x + 0.70\,y = 0 & (\text{Delta}) \\
+		\;\;\;4 \;+\; 1.2\,y = 0 & (\text{Gamma})
+	\end{cases}
+	\]
+	
+	\vspace{0.1em}
+	
+	\[
+	y = -\frac{4}{1.2} = -3.33
+	\]
+	\[
+	x = 50 - 0.70 \cdot y = 50 + 2.33 = 52.33
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Hedging positions:}
+	\begin{itemize}
+		\item Long $52.33$ shares
+		\item Short $3.33$ options
+	\end{itemize}
+	
+\end{frame}
+\begin{frame}{Exercise 4: Theta and Rho}
+	\footnotesize
+	Assume you are given a portfolio with the following exposures:
+	\[
+	\Theta = -45, \qquad \rho = 350
+	\]
+	
+	\textbf{Assume:}
+	\begin{itemize}
+		\item One trading day: $\Delta t = \frac{1}{365}$
+		\item Interest rate change: $\Delta r = 10$ bps $= 0.001$
+	\end{itemize}
+	
+	\textbf{Estimate the P\&L if:}
+	\begin{itemize}
+		\item One day passes
+		\item Interest rates rise by 10 bps
+		\item Both occur (ignore cross-effects)
+	\end{itemize}
+	
+	\vspace{0.3em}
+	\textbf{Solution:}
+	
+	Theta effect:
+	\[
+	\Delta V_{\Theta} = -45 \cdot \frac{1}{365} \approx -0.123
+	\]
+	
+	Rho effect:
+	\[
+	\Delta V_{\rho} = 350 \cdot 0.001 = 0.35
+	\]
+	
+	Total:
+	\[
+	\Delta V \approx -0.123 + 0.35 = 0.227
+	\]
+	
+	The small interest rate increase more than offsets daily time decay.
+	
+	
+\end{frame}
+
+\begin{frame}{Exercise 5: Delta--Vega Hedging}
+	\footnotesize
+	
+	\textbf{Assume you are given a portfolio with the following exposures:}
+	\[
+	\delta = -120, \qquad \nu = -800
+	\]
+	
+	\textbf{You have two hedging instruments available:}
+	
+	\begin{itemize}
+		\item Stock: $(\delta, \nu) = (1, 0)$
+		\item Call option: $(\delta, \nu) = (0.4, 50)$
+	\end{itemize}
+	
+	\textbf{Goal:} Find positions $x$ (stock) and $y$ (option) such that total $\delta = 0$ and $\nu = 0$.
+	
+	\vspace{0.1em}
+	\textbf{Solution:}
+	
+	\[
+	\begin{cases}
+		-120 + x + 0.4\,y = 0 & (\text{Delta}) \\
+		-800 \;+\; 50\,y = 0 & (\text{Vega})
+	\end{cases}
+	\]
+	
+	\vspace{0.1em}
+	
+	\[
+	y = \frac{800}{50} = 16
+	\]
+	\[
+	x = 120 - 0.4 \cdot y = 120 - 6.4 = 113.6
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Hedging positions:}
+	\begin{itemize}
+		\item Long $113.6$ shares
+		\item Long $16$ call options
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Exercise 6: Greek Stress Scenario}
+	\footnotesize
+	A call has Greeks:
+	\[
+	\delta=0.55,\quad \Gamma=0.019,\quad \nu=38.
+	\]
+	
+	Estimate the value change if:
+	\begin{itemize}
+		\item Stock rises by 2 ($\Delta S = 2$)
+		\item Volatility rises from $20\%$ to $22\%$ ($\Delta \sigma = 0.02$)
+		\item Both occur (ignore cross-effects)
+	\end{itemize}
+	
+	\textbf{Solution:}
+	
+	Stock move:
+	\[
+	\Delta V \approx 0.55 \cdot 2 + \tfrac{1}{2} \cdot 0.019 \cdot 2^2
+	= 1.1 + 0.038 = 1.138
+	\]
+	
+	Volatility move:
+	\[
+	\Delta V \approx 38 \cdot 0.02 = 0.76
+	\]
+	
+	Combined:
+	\[
+	\Delta V \approx 1.138 + 0.76 = 1.898
+	\]
+	
+\end{frame}
+
+
+\begin{frame}{Greek-Based Approximations}
+	
+	\textbf{What did we just do?}
+	
+	We approximated the change in option value using a Taylor expansion:
+	\[
+	\Delta V \approx
+	\underbrace{\delta \cdot \Delta S}_{\text{Delta}}
+	+ \underbrace{\frac{1}{2}\Gamma \cdot (\Delta S)^2}_{\text{Gamma}}
+	+ \underbrace{\theta \cdot \Delta t}_{\text{Theta}}
+	+ \underbrace{\nu \cdot \Delta\sigma}_{\text{Vega}}
+	+ \underbrace{\rho \cdot \Delta r}_{\text{Rho}}
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Important: This is only an approximation}
+	
+	\begin{itemize}
+		\item Based on a \textbf{first- and second-order Taylor expansion}
+		\item Accurate only for \textbf{small changes} in underlying parameters ($S$, $\sigma$, \dots)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Greek-Based Approximations}
+	\textbf{What is missing?}
+	Second-order option Greeks: describe how sensitivities themselves change when the market moves. These greeks also capture interaction effects:
+	\begin{itemize}
+		\item \textbf{Vanna:} interaction between price and volatility (“How delta changes when volatility changes.”)
+		\item \textbf{Volga:} curvature with respect to volatility (“How vega changes when volatility changes.”)
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Takeaway:}
+	\begin{itemize}
+		\item Greeks provide \textbf{local risk sensitivities}, not exact pricing.
+		\item They work well for \textbf{small moves}, but can break down in stressed markets.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Basis Risk}
+	
+	\textbf{Definition:}
+	\[
+	\text{Basis} = \text{Spot Price} - \text{Futures Price}
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Basis risk:}
+	\begin{itemize}
+		\item Hedge and underlying do not move perfectly together
+		\item Changes in basis create residual P\&L
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Example:}
+	\begin{itemize}
+		\item Hedging a corporate bond with Treasury futures
+		\item Hedging (spot) oil prices with oil futures
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Implication}
+		Even a “correct” hedge can generate profits or losses.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Brent Futures Curve (LSEG Workspace on 17.04.2026)}
+	\includegraphics[width=\textwidth]{6_IntroductionHedging//Brent_Futures_Curve.png}
+\end{frame}
+
+\begin{frame}{Illustration of Basis Risk}
+	
+	\begin{center}
+		\scalebox{0.8}{
+			\begin{tikzpicture}
+				\begin{axis}[
+					width=\linewidth,       % Fit to slide width
+					height=0.6\linewidth,  % Adjust height proportionally
+					xlabel={Month},
+					ylabel={Price},
+					title={Cash Price vs. Futures Price},
+					title style={font=\small, yshift=0.3cm},
+					xtick={1,2,3,4,5,6,7,8,9},
+					xticklabels={Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep},
+					ytick={38,40,42,44,46,48},
+					ymin=38, ymax=48,
+					xmin=1, xmax=9,
+					legend pos=south east,
+					grid=both,
+					grid style={dashed,gray!30}
+					]
+					
+					% Cash price data (green)
+					\addplot[thick, green!70!black] coordinates {
+						(1,40) (2,41) (3,42) (4,42) (5,41) (6,40) (7,40) (8,41) (9,44)
+					};
+					\addlegendentry{Cash}
+					
+					% Futures price data (orange)
+					\addplot[thick, orange] coordinates {
+						(1,47) (2,47) (3,46.5) (4,45.5) (5,44) (6,42.5) (7,41.5) (8,42.5) (9,44)
+					};
+					\addlegendentry{Futures}
+					
+					% Basis arrow (example at Feb)
+					\draw[->, thick] (axis cs:2,41) -- (axis cs:2,47) node[midway,right]{Basis};
+					
+				\end{axis}
+			\end{tikzpicture}
+			}
+	\end{center}
+	
+	\footnotesize
+	\begin{itemize}
+		\item Spot and futures prices converge over time
+		\item Short-term deviations create basis risk
+		\item Hedge effectiveness depends on basis stability
+	\end{itemize}
+	
+\end{frame}
+
+
+
+\begin{frame}{Cross-Hedging}
+	
+	\textbf{Definition:}
+	Using a related (but different) asset to hedge risk.
+	
+	\vspace{0.5em}
+	
+	\textbf{Optimal hedge ratio:}
+	\[
+	h^* = \rho \frac{\sigma_S}{\sigma_F}
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Higher correlation $\Rightarrow$ more effective hedge
+		\item Lower correlation $\Rightarrow$ higher residual risk
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Key insight}
+		Cross-hedging introduces additional basis risk.
+	\end{block}
+	
+\end{frame}
+
+\begin{comment}
+	\begin{frame}{Futures Hedging}
+		
+		\textbf{Long hedge:}
+		\begin{itemize}
+			\item Protect against rising prices
+		\end{itemize}
+		
+		\[
+		\text{P\&L} = (F_T - F_0) \times \text{Contract Size}
+		\]
+		
+		\vspace{0.5em}
+		
+		\textbf{Short hedge:}
+		\begin{itemize}
+			\item Protect against falling prices
+		\end{itemize}
+		
+		\[
+		\text{P\&L} = (F_0 - F_T) \times \text{Contract Size}
+		\]
+		
+		\vspace{0.5em}
+		
+		\begin{block}{Important}
+			Hedge effectiveness depends on how the basis evolves.
+		\end{block}
+		
+	\end{frame}
+\end{comment}
+
+\begin{frame}{Sources of Hedging Error}
+	
+	\textbf{Why hedges sometimes fail in practice:}
+	
+	\begin{itemize}
+		\item \textbf{Discrete rebalancing} (e.g., delta hedging)
+		\item \textbf{Parameter uncertainty} (beta, duration, volatility)
+		\item \textbf{Model approximation} (Taylor expansion)
+		\item \textbf{Basis risk}
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Connection to earlier sections}
+		\begin{itemize}
+			\item Delta hedge $\Rightarrow$ gamma risk
+			\item Duration hedge $\Rightarrow$ convexity risk
+			\item Beta hedge $\Rightarrow$ estimation error
+		\end{itemize}
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Delta Hedging Error and Bid--Ask Spreads}
+	
+	\begin{itemize}
+		\item With continuous hedging (idealized case):
+		\[
+		\text{Hedging error} = 0
+		\]
+		
+		\item With discrete hedging:
+		\[
+		\text{Hedging error} > 0
+		\]
+		
+		\item Hedging error increases with:
+		\begin{itemize}
+			\item Higher volatility
+			\item Longer time between re-hedging
+			\item Higher gamma (convexity of payoff)
+		\end{itemize}
+		
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Delta Hedging Error and Bid--Ask Spreads}
+	
+	\textbf{Market-making implication:}
+	\begin{itemize}
+		\item Traders must bear residual hedging risk
+		\item This risk requires compensation (risk premium)
+	\end{itemize}
+	
+	\begin{block}{Impact on Quoted Prices}
+		Higher expected hedging error $\Rightarrow$ higher risk premium $\Rightarrow$ wider bid--ask spread:
+		\[
+		\text{Bid} \downarrow \quad \text{and} \quad \text{Ask} \uparrow
+		\]
+	\end{block}
+	
+	\vspace{0.3em}
+	
+	\textit{Intuition: Dealers widen spreads when hedging becomes more uncertain or more expensive.}
+\end{frame}
+
+
+\begin{frame}{Limits of Hedging in Practice}
+	
+	\textbf{So far:}
+	\begin{itemize}
+		\item We constructed hedges that eliminate risk (in theory)
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{In reality:}
+	\begin{itemize}
+		\item Hedges are imperfect
+		\item Residual risks remain
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Idea}
+		Hedging reduces risk — it does not eliminate it.
+	\end{block}
+	
+	\vspace{0.3em}
+	
+	\textbf{Main sources of imperfection:}
+	\begin{itemize}
+		\item Basis risk
+		\item Model and parameter uncertainty
+		\item Discrete trading and transaction costs
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Practical Constraints in Hedging}
+	
+	\textbf{Real-world frictions:}
+	
+	\begin{itemize}
+		\item Transaction costs
+		\item Liquidity constraints
+		\item Bid--ask spreads
+		\item Market impact
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\textbf{Implications:}
+	\begin{itemize}
+		\item Continuous hedging is impossible
+		\item Traders accept residual risk
+		\item Optimal hedging balances risk and cost
+	\end{itemize}
+	
+	\vspace{0.5em}
+	
+	\begin{block}{Takeaway}
+		Perfect hedging is theoretical — practical hedging is about managing trade-offs.
+	\end{block}
+\end{frame}

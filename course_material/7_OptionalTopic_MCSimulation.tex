@@ -1,0 +1,1370 @@
+
+\subsection{Motivation}
+
+\begin{frame}{Why Monte Carlo Methods?}
+	Many problems are analytically intractable:
+	\begin{itemize}
+		\item High-dimensional integrals
+		\item Complex probability distributions
+		\item Nonlinear models
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	Examples:
+	\begin{itemize}
+		\item Option pricing
+		\item Risk measurement
+		\item Econometric simulations
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	\textbf{Idea:} Use randomness to approximate expectations.
+\end{frame}
+
+\begin{frame}{What is Monte Carlo Simulation?}
+	\textbf{Monte Carlo = numerical approximation of expectations}
+	
+	\vspace{0.5cm}
+	
+	Key identity:
+	\[
+	\theta = E[g(X)]
+	\]
+	
+	\vspace{0.5cm}
+	
+	Replace expectation by sample average:
+	\[
+	\hat{\theta}_N = \frac{1}{N} \sum_{i=1}^N g(X_i)
+	\]
+	
+	\vspace{0.5cm}
+	
+	\textbf{Core idea:} Replace integration with random sampling.
+\end{frame}
+
+\subsection{Random Numbers}
+
+\begin{frame}{Random Numbers}
+	Two types:
+	
+	\begin{itemize}
+		\item \textbf{True random}
+		\begin{itemize}
+			\item Physical processes
+			\item Slow and costly
+		\end{itemize}
+		
+		\item \textbf{Pseudorandom}
+		\begin{itemize}
+			\item Algorithmic
+			\item Fast and reproducible
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	\textbf{In practice:} Pseudorandom numbers are sufficient.
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Pseudorandom Generator: Linear Congruential Generator}
+	Classical generator:
+	\[
+	X_{n+1} = (aX_n + c)\mod m
+	\]
+	
+	Uniform random numbers:
+	\[
+	U_n = \frac{X_n}{m}
+	\]
+	
+	Parameters:
+	\begin{itemize}
+		\item modulus $m$
+		\item multiplier $a$
+		\item increment $c$
+		\item seed $X_0$
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Example}
+	Suppose
+	\[
+	a=5,\quad c=3,\quad m=16,\quad X_0=7
+	\]
+	
+	Then
+	\[
+	X_1=(5\cdot7+3)\mod16 =6
+	\]
+	
+	\[
+	X_2=(5\cdot6+3)\mod16=1
+	\]
+	
+	Corresponding uniforms:
+	\[
+	U_1=6/16,\quad U_2=1/16
+	\]
+\end{frame}
+
+\subsection{Monte Carlo Estimation}
+
+\begin{frame}{Monte Carlo Estimator}
+	Given $X_1,\dots,X_N \sim i.i.d.$:
+	
+	\[
+	\hat{\theta}_N = \frac{1}{N} \sum_{i=1}^N g(X_i)
+	\]
+	
+	Properties:
+	\begin{itemize}
+		\item Unbiased: $E[\hat{\theta}_N] = \theta$
+		\item Variance:
+		\[
+		Var(\hat{\theta}_N) = \frac{\sigma^2}{N}
+		\]
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Why Monte Carlo Works}
+	By the Law of Large Numbers:
+	\[
+	\hat{\theta}_N \rightarrow \theta
+	\]
+	
+	\vspace{0.5cm}
+	
+	Each sample adds independent information.
+	
+	\vspace{0.5cm}
+	
+	\textbf{Advantage:}
+	\begin{itemize}
+		\item Works even when analytical solutions fail
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Convergence and Error}
+	By the Central Limit Theorem:
+	\[
+	\sqrt{N}(\hat{\theta}_N - \theta) \Rightarrow N(0,\sigma^2)
+	\]
+	
+	\vspace{0.5cm}
+	
+	Standard error:
+	\[
+	SE(\hat{\theta}_N) \approx \frac{\sigma}{\sqrt{N}}
+	\]
+	
+	\vspace{0.5cm}
+	
+	\textbf{Implication:}
+	\[
+	\text{Error} = O(N^{-1/2})
+	\]
+	
+	\begin{itemize}
+		\item To halve error $\Rightarrow$ 4x samples
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Convergence Intuition}
+	
+	\begin{center}
+		\begin{tikzpicture}
+			
+			\draw[->] (0,0) -- (6,0) node[right] {$N$};
+			\draw[->] (0,0) -- (0,3) node[above] {Error};
+			
+			% curve
+			\draw[thick,blue,domain=0.5:6]
+			plot(\x,{2/sqrt(\x)});
+			
+			\node at (4,2.5) {$O(N^{-1/2})$};
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	\textbf{Key:} Slow but reliable convergence
+	
+\end{frame}
+
+\begin{frame}{Example: Monte Carlo Integration}
+	We want:
+	\[
+	\theta = \int g(x) f(x)\,dx = E[g(X)]
+	\]
+	
+	Monte Carlo Estimator:
+	\[
+	\hat{\theta}_N = \frac{1}{N}\sum_{i=1}^N g(X_i)
+	\]
+	
+	By Law of Large Numbers:
+	\[
+	\hat{\theta}_N \rightarrow \theta
+	\]
+\end{frame}
+
+\begin{frame}{Monte Carlo Integration: Intuition}
+	
+	\begin{center}
+		\begin{tikzpicture}[x=6cm,y=3cm]
+			
+			% Axes
+			
+			\draw[->] (0,0) -- (0,1.2) node[above] {$g(x)$};
+			
+			% Function (scaled to look reasonable on [0,1])
+			\draw[thick,domain=0:1,smooth,blue] 
+			plot (\x,{0.3 + 0.8*exp(-8*(\x-0.5)^2)});
+			
+			% Fill area under curve
+			\fill[blue!10,domain=0:1] 
+			(0,0) -- plot (\x,{0.3 + 0.8*exp(-8*(\x-0.5)^2)}) -- (1,0) -- cycle;
+			
+			% Sample points ON the curve
+			\foreach \x in {0.05,0.15,0.25,0.35,0.45,0.55,0.65,0.75,0.85,0.95}
+			{
+				\pgfmathsetmacro{\y}{0.3 + 0.8*exp(-8*(\x-0.5)^2)}
+				\fill[green!60!black] (\x,\y) circle (0.015);
+				
+				% vertical projection lines
+				\draw[dashed,gray!60] (\x,0) -- (\x,\y);
+			}
+			
+			% Axis ticks and labels (0 to 1)
+			\foreach \x in {0,0.2,0.4,0.6,0.8,1}
+			{
+				\draw (\x,0) -- (\x,-0.02);
+				\node[below] at (\x,0) {\small \x};
+			}
+			\draw[->] (0,0) -- (1.1,0) node[right] {$x$};
+		\end{tikzpicture}
+	\end{center}
+	
+	\medskip
+	
+	\begin{itemize}
+		\item Draw $U_i \sim \text{Uniform}(0,1)$
+		\item Evaluate $g(U_i)$ (height on the curve)
+		\item Average the heights: $\hat{\theta}_N = \frac{1}{N}\sum g(U_i)$
+	\end{itemize}
+	
+\end{frame}
+
+%================================================
+\subsection{Example: Estimating $\pi$}
+%================================================
+
+\begin{frame}{Estimating $\pi$: Integration Estimation}
+	
+	Unit circle:
+	
+	\[
+	x^2+y^2=1
+	\]
+	
+	Upper quarter:
+	
+	\[
+	y=\sqrt{1-x^2}
+	\]
+	
+	Area of quarter circle:
+	
+	\[
+	\int_0^1 \sqrt{1-x^2}dx
+	=
+	\frac{\pi}{4}
+	\]
+	
+	Therefore,
+	
+	\[
+	\pi=
+	4\int_0^1 \sqrt{1-x^2}dx
+	\]
+	
+\end{frame}
+
+\begin{frame}{Monte Carlo as Random Average of Heights}
+	
+	\[
+	\frac{\pi}{4}
+	=
+	\int_0^1 \sqrt{1-x^2}\,dx
+	=
+	E[g(U)]
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=4]
+			
+			% Axes
+			\draw[->] (0,0) -- (1.1,0) node[right] {$x$};
+			\draw[->] (0,0) -- (0,1.1) node[above] {$y$};
+			
+			% Quarter-circle curve
+			\draw[thick,blue,domain=0:1,samples=100]
+			plot(\x,{sqrt(1-\x*\x)});
+			
+			% Shade area under curve
+			\fill[blue!10]
+			(0,0)
+			-- plot[domain=0:1,samples=100]
+			(\x,{sqrt(1-\x*\x)})
+			-- (1,0)--cycle;
+			
+			% Random sampled x-values
+			\foreach \u in {0.15,0.32,0.50,0.68,0.82}
+			{
+				\draw[dashed] (\u,0) --
+				(\u,{sqrt(1-\u*\u)});
+				
+				\fill[red] (\u,{sqrt(1-\u*\u)})
+				circle(0.012);
+				
+				\fill (\u,0) circle(0.008);
+			}
+			
+			% labels
+			\node[blue] at (.35,.3)
+			{Area $=\pi/4$};
+			
+			\node[red] at (.72,.95)
+			{$g(U_i)$};
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	Monte Carlo estimate is the average sampled heights $\times$ interval width.
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Monte Carlo Representation}
+	
+	Define
+	
+	\[
+	g(x)=\sqrt{1-x^2}
+	\]
+	
+	and generate
+	
+	\[
+	U_1,\dots,U_n
+	\sim U(0,1)
+	\]
+	
+	Since
+	
+	\[
+	E[g(U)]
+	=
+	\int_0^1 g(x)dx
+	\]
+	
+	we estimate
+	
+	\[
+	\frac{\pi}{4}
+	\approx
+	\frac1n
+	\sum_{i=1}^n g(U_i)
+	\]
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Estimator for $\pi$}
+	
+	Monte Carlo estimator:
+	
+	\[
+	\boxed{
+		\hat \pi
+		=
+		\frac4n
+		\sum_{i=1}^n
+		\sqrt{1-U_i^2}
+	}
+	\]
+	
+	with 
+	\[ \operatorname{Var}(\hat{\pi}) = \frac{16}{n}\left(\frac{2}{3} - \frac{\pi^2}{16}\right) \]
+		
+	Properties:
+	
+	\begin{itemize}
+		\item Unbiased
+		\item Consistent
+		\item Uses full information from each draw
+	\end{itemize}
+	
+	By LLN:
+	
+	\[
+	\hat \pi \to \pi
+	\]
+	
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Numerical Example}
+	
+	Suppose
+	
+	\[
+	U=(0.2,0.5,0.8)
+	\]
+	
+	Then
+	
+	\[
+	\hat\pi
+	=
+	\frac43
+	\left(
+	\sqrt{0.96}
+	+\sqrt{0.75}
+	+\sqrt{0.36}
+	\right)
+	\]
+	
+	\[
+	=
+	\frac43(0.98+0.866+0.60)
+	\]
+	
+	\[
+	\approx 3.26
+	\]
+	
+	Accuracy improves as $n$ increases.
+	
+\end{frame}
+
+\begin{frame}{Dartboard Estimator: A Different Estimation Approach}
+	
+	Generate random points
+	
+	\[
+	(X_i,Y_i)
+	\sim U([0,1]^2)
+	\]
+	
+	Point lies inside quarter circle if
+	
+	\[
+	X_i^2+Y_i^2 \le 1
+	\]
+	
+	Area argument:
+	
+	\[
+	P(\text{inside})
+	=
+	\frac{\pi}{4}
+	\]
+	
+\end{frame}
+
+\begin{frame}{Monte Carlo \textit{Dartboard} Estimation of $\pi$}
+	\small
+	\[
+	\hat\pi
+	=
+	4\cdot
+	\frac{\text{Points inside quarter circle}}
+	{\text{Total points}}
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=4]
+			
+			% Square
+			\draw[thick] (0,0) rectangle (1,1);
+			
+			% Axes labels
+			\node[below] at (0,0) {$0$};
+			\node[below] at (1,0) {$1$};
+			\node[left] at (0,1) {$1$};
+			
+			% Quarter circle
+			\draw[thick,blue] (1,0) arc (0:90:1);
+			
+			% Shaded quarter-circle
+			\fill[blue!10]
+			(0,0)--(1,0)
+			arc(0:90:1)--cycle;
+			
+			% Some inside points (hits)
+			\foreach \x/\y in {
+				0.15/0.30,
+				0.25/0.70,
+				0.60/0.40,
+				0.50/0.55,
+				0.70/0.20,
+				0.35/0.80,
+				0.80/0.50
+			}
+			\fill[green!70!black] (\x,\y) circle (0.012);
+			
+			% Some outside points (misses)
+			\foreach \x/\y in {
+				0.85/0.75,
+				0.95/0.50,
+				0.70/0.80,
+				0.55/0.90,
+				0.92/0.65
+			}
+			\fill[red] (\x,\y) circle (0.012);
+			
+			% Labels
+			\node[blue] at (0.42,0.25) {Area $=\pi/4$};
+			
+			\node[green!50!black] at (1.25,.80) {$\bullet$ Hits};
+			\node[red] at (1.25,.68) {$\bullet$ Misses};
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	Since $P(\text{hit})=\frac{\pi}{4}$, the sample hit proportion estimates $\pi/4$.
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Indicator Estimator}
+	
+	Define
+	
+	\[
+	I_i=
+	\begin{cases}
+		1, & X_i^2+Y_i^2\le1 \\
+		0, & \text{otherwise}
+	\end{cases}
+	\]
+	
+	Then
+	
+	\[
+	E[I_i]
+	=
+	\frac{\pi}{4}
+	\]
+	
+	Estimator:
+	
+	\[
+	\boxed{
+		\hat\pi
+		=
+		4\cdot
+		\frac1n
+		\sum_{i=1}^n I_i
+	}
+	\]
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Example}
+	
+	Suppose $7854$ out of $10000$ points land inside. Then
+	
+	\[
+	\hat\pi
+	=
+	4(.7854)
+	\]
+	
+	\[
+	=3.1416
+	\]
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Variance of Dartboard Estimator}
+	
+	Since
+	
+	\[
+	I_i \sim Bernoulli(\pi/4)
+	\]
+	
+	we have
+	
+	\[
+	Var(I_i)
+	=
+	\frac{\pi}{4}
+	\left(
+	1-\frac{\pi}{4}
+	\right)
+	\]
+	
+	Thus
+	
+	\[
+	Var(\hat\pi)
+	=
+	\frac{16}{n}
+	\frac{\pi}{4}
+	\left(1-\frac{\pi}{4}\right)
+	\]
+	
+\end{frame}
+
+
+\begin{frame}{Comparison: Which Estimator Is Better?}
+	
+	\begin{center}
+		\begin{tabular}{lcc}
+			\toprule
+			Method & Uses Information & Efficiency \\
+			\midrule
+			Indicator (dartboard) & 0/1 only & Lower \\
+			Integral estimator & Full function value & Higher \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\vspace{0.5cm}
+	
+	Why?
+	
+	\begin{itemize}
+		\item Indicator wastes information
+		\item Integral estimator has lower variance
+	\end{itemize}
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Important Lesson}
+	
+	Two unbiased estimators:
+	
+	\[
+	\hat\pi_1
+	=
+	\frac4n
+	\sum
+	\sqrt{1-U_i^2}
+	\]
+	
+	and
+	
+	\[
+	\hat\pi_2
+	=
+	4\bar I
+	\]
+	
+	Both work.
+	
+	But:
+	
+	\[
+	Var(\hat\pi_1)
+	<
+	Var(\hat\pi_2)
+	\]
+	
+	Simulation is not only about correctness:
+	
+	\[
+	\textbf{Efficiency matters.}
+	\]
+	
+\end{frame}
+
+\begin{frame}{Bias vs Efficiency/Variance of Estimators}
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=.65]
+			
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			% Top Left
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			\begin{scope}[xshift=-4cm,yshift=2.8cm]
+				
+				\node at (0,2.1) {\textbf{Unbiased \& Efficient}};
+				
+				\foreach \r in {1.4,1.0,0.6}{
+					\draw (0,0) circle (\r);
+				}
+				\fill (0,0) circle(.06);
+				
+				% tight centered cluster
+				\foreach \x/\y in {
+					.08/.10,
+					-.12/.05,
+					.05/-.08,
+					-.07/-.11,
+					.11/.02
+				}
+				\fill[blue] (\x,\y) circle(.05);
+				
+			\end{scope}
+			
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			% Top Right
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			\begin{scope}[xshift=4cm,yshift=2.8cm]
+				
+				\node at (0,2.1) {\textbf{Unbiased \& Inefficient}};
+				
+				\foreach \r in {1.4,1.0,0.6}{
+					\draw (0,0) circle (\r);
+				}
+				\fill (0,0) circle(.06);
+				
+				% wide centered spread
+				\foreach \x/\y in {
+					.75/.45,
+					-.65/.55,
+					.60/-.65,
+					-.8/-.25,
+					.1/.9
+				}
+				\fill[red] (\x,\y) circle(.05);
+				
+			\end{scope}
+			
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			% Bottom Left
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			\begin{scope}[xshift=-4cm,yshift=-3cm]
+				
+				\node at (0,2.1) {\textbf{Biased \& Efficient}};
+				
+				\foreach \r in {1.4,1.0,0.6}{
+					\draw (0,0) circle (\r);
+				}
+				\fill (0,0) circle(.06);
+				
+				% tight off-center cluster
+				\foreach \x/\y in {
+					.55/.55,
+					.62/.50,
+					.50/.62,
+					.60/.60,
+					.52/.57
+				}
+				\fill[green!60!black] (\x,\y) circle(.05);
+				
+				\draw[dashed] (0,0)--(.56,.57);
+				
+			\end{scope}
+			
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			% Bottom Right
+			%%%%%%%%%%%%%%%%%%%%%%%%%%
+			\begin{scope}[xshift=4cm,yshift=-3cm]
+				
+				\node at (0,2.1) {\textbf{Biased \& Inefficient}};
+				
+				\foreach \r in {1.4,1.0,0.6}{
+					\draw (0,0) circle (\r);
+				}
+				\fill (0,0) circle(.06);
+				
+				% wide off-center spread
+				\foreach \x/\y in {
+					.9/.7,
+					.6/.2,
+					1.0/.4,
+					.35/.85,
+					.7/.95
+				}
+				\fill[orange] (\x,\y) circle(.05);
+				
+				\draw[dashed] (0,0)--(.7,.6);
+				
+			\end{scope}
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.2cm}
+	
+	
+	\hspace{0.8cm} $Bias(\hat\theta)=E[\hat\theta]-\theta$, \hspace{0.5cm} $Efficiency \Longleftrightarrow Var(\hat\theta)\text{ is small}$
+\end{frame}
+
+% ==========================================================
+\subsection{Variance Reduction}
+% ==========================================================
+
+\begin{frame}{Why Naive Monte Carlo is Not Enough}
+	Basic estimator:
+	\[
+	\hat{\theta} = \frac{1}{N}\sum g(X_i)
+	\]
+	
+	Frequent Problems:
+	\begin{itemize}
+		\item High variance
+		\item Slow convergence
+		\item Waste of information
+	\end{itemize}
+	
+	\textbf{Goal:}
+	\[
+	Var(\hat{\theta}_{new}) < Var(\hat{\theta})
+	\]
+	
+\end{frame}
+
+
+\begin{frame}{Variance Reduction: Main Idea}
+	Goal:
+	\[
+	\text{Same expectation, lower variance}
+	\]
+	
+	We want:
+	\[
+	Var(\hat{\theta}_{new}) < Var(\hat{\theta}_{MC})
+	\]
+	
+	Approach:
+	\begin{itemize}
+		\item smarter sampling
+		\item better use of information
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Popular Variance Reduction Choices}
+	\begin{itemize}
+		\item \textbf{Antithetic Variates}
+		\begin{itemize}
+			\item Use negatively correlated samples: $X$ and $1-X$
+			\item Cancels simulation noise
+		\end{itemize}
+		\vspace{0.5cm}
+		\item \textbf{Control Variates}
+		\begin{itemize}
+			\item Use known expectation of a related variable
+			\item Adjust estimator using correlation
+		\end{itemize}
+		\vspace{0.5cm}
+		\item \textbf{Importance Sampling}
+		\begin{itemize}
+			\item Sample from $h(x)$ instead of target distribution $f(x)$
+			\item Reweight with $\frac{f(x)}{h(x)}$
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Antithetic Variates: Negative Correlation Reduces Variance}
+	
+	For two random variables $X$ and $Y$:
+	\[
+	Var\!\left(\frac{X+Y}{2}\right)
+	=
+	\frac{1}{4}\Big(Var(X) + Var(Y) + 2\,Cov(X,Y)\Big)
+	\]
+	
+	\vspace{0.3cm}
+	
+	\textbf{Idea:}
+	\[
+	Cov(X,Y) < 0 \;\;\Rightarrow\;\; Var\!\left(\frac{X+Y}{2}\right) \downarrow
+	\]
+	
+	\vspace{0.3cm}
+	
+	\textbf{Application:} Antithetic variates use $(U,\,1-U)$ to induce negative correlation.
+	
+\end{frame}
+
+\begin{frame}{Antithetic Variates}
+	If $U \sim U(0,1)$, also use:
+	\[
+	1 - U
+	\]
+	
+	\vspace{0.3cm}
+	
+	Estimator:
+	\[
+	\hat{\theta} = \frac{1}{2N}\sum \left[g(U_i) + g(1-U_i)\right]
+	\]
+	
+	\vspace{0.3cm}
+	
+	Reduces variance via negative correlation.
+\end{frame}
+
+
+
+\begin{frame}{Control Variates}
+	
+	\textbf{Idea: Use a helper variable $Y$}
+	\begin{itemize}
+		\item $Y$ is strongly correlated with $X$
+		\item We know its expectation: $E[Y] = \mu_Y$
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	\textbf{Key intuition:}
+	\begin{itemize}
+		\item If $Y$ is too high $\Rightarrow$ $X$ is likely too high
+		\item If $Y$ is too low $\Rightarrow$ $X$ is likely too low
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	\textbf{Correct the estimate:}
+	\[
+	\hat{\theta} = \bar{X} + c(\mu_Y - \bar{Y})
+	\]
+	
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Importance Sampling}
+	Rewrite:
+	\[
+	\theta = \int g(x) f(x)\,dx = \int \frac{g(x)f(x)}{h(x)} h(x)\,dx
+	\]
+	
+	Estimator:
+	\[
+	\hat{\theta} = \frac{1}{N}\sum \frac{g(X_i)f(X_i)}{h(X_i)}
+	\]
+	
+	Key idea:
+	\begin{itemize}
+		\item Sample from $h(x)$ instead of $f(x)$ (sometimes difficult)
+		\item Choose $h(x)$ to reduce variance by sampling more often where $f(x)p(x)$ is large.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Monte Carlo Variance Reduction: Simulation Setup}
+	
+	\textbf{Goal:} Estimate the expectation
+	\[
+	\mu = \mathbb{E}[\exp(X)], \quad X \sim \mathcal{N}(0,1)
+	\]
+	True value:
+	\[
+	\mu = e^{1/2}
+	\]
+	
+	\vspace{0.4cm}
+	
+	\textbf{Benchmark estimator (Plain Monte Carlo):}
+	\[
+	\hat{\mu}_{MC} = \frac{1}{N}\sum_{i=1}^N \exp(X_i), \quad X_i \sim \mathcal{N}(0,1)
+	\]
+\end{frame}
+
+\begin{frame}{Monte Carlo Variance Reduction: Simulation Setup}
+	
+	\begin{itemize}
+		\item \textbf{Antithetic Variates:} use negatively correlated draws
+		\[
+		X_i = Z_i, \quad X_i' = -Z_i
+		\]
+		
+		\item \textbf{Control Variates:} exploit known moment structure (here \( \mathbb{E}[X]=0 \))
+		\[
+		\hat{\mu}_{CV} = \frac{1}{N}\sum \left(\exp(X_i) + \beta X_i\right)
+		\]
+		
+		\item \textbf{Importance Sampling:} sample from proposal \(q(x)\) instead of \(p(x)\)
+		\[
+		\hat{\mu}_{IS} = \frac{1}{N}\sum_{i=1}^N \exp(X_i)\frac{p(X_i)}{q(X_i)}, \quad X_i \sim q
+		\]
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\textbf{Simulation design:}
+	\begin{itemize}
+		\item Repeat each estimator \(R = 500\) times
+		\item Each repetition uses \(N = 1000\) samples
+		\item Compare empirical variance of estimators
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Variance of Estimators}
+	\begin{center}
+		\includegraphics[width=0.9\textwidth]{7_MC_Simulation/VarianceRedMCMethod.pdf}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Distribution of Monte Carlo Estimators}
+	\begin{center}
+		\includegraphics[width=0.9\textwidth]{7_MC_Simulation/DistrMCMethodEstimate.pdf}
+	\end{center}
+\end{frame}
+
+%================================================
+\subsection{Applications in Finance}
+%================================================
+
+\begin{frame}{Monte Carlo in Finance}
+	Used to simulate:
+	\begin{itemize}
+		\item Asset prices
+		\item Risk factors
+		\item Payoffs
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	General pricing formula:
+	\[
+	\hat{V}_0 = e^{-rT} \frac{1}{N} \sum payoff^{(i)}
+	\]
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Example: European Option Pricing}
+	
+	We work with geometric brownian motion:
+	\[
+	S_T = S_0 \exp\!\left( \left(r-\tfrac{1}{2}\sigma^2\right)T + \sigma \sqrt{T}\, Z \right), 
+	\quad Z \sim \mathcal{N}(0,1)
+	\]
+	
+	and simulate prices $S_T^{(i)}$ at time $T$ for simulation $i$. Then we can derive the option price estimation $\hat{C}_0$:
+	
+	\[
+	\hat{C}_0 = e^{-rT} \frac{1}{N} \sum (S_T^{(i)} - K)^+
+	\]
+\end{frame}
+
+\begin{frame}{Example: Distribution of Terminal Stock Prices}
+	\begin{center}
+		\includegraphics[width=0.8\textwidth]{Images/Option_Pricing_TerminalDistribution.pdf}
+	\end{center}
+	\small
+	Histogram of simulated terminal prices overlaid with the lognormal density
+	predicted by Black--Scholes.
+\end{frame}
+
+\begin{frame}{Example: Monte Carlo Convergence}
+	\begin{center}
+		\includegraphics[width=0.9\textwidth]{Images/Option_Pricing_MC_convergence.pdf}
+	\end{center}
+	\small
+	Monte Carlo estimates converge slowly ($1/\sqrt{N}$ or $O(N^{-1/2})$) to the theoretical
+	Black--Scholes price.
+\end{frame}
+
+\begin{frame}{Comparison of Pricing Methods}
+	\begin{center}
+		\input{Images/Option_Pricing_Methods.tex}
+	\end{center}
+	\small
+	Both methods (Monte Carlo, Black--Scholes) converge to the same no-arbitrage fair value.
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Why Monte Carlo in Finance?}
+	\begin{itemize}
+		\item Sometimes high-dimensional problems
+		\item Path-dependent payoffs
+		\item Flexible modeling required
+	\end{itemize}
+	
+	\vspace{0.5cm}
+	
+	Examples:
+	\begin{itemize}
+		\item Asian options (path-dependency)
+		\item Barrier options (path-dependency)
+		\item Risk simulation
+	\end{itemize}
+	
+	Monte Carlo is essential for such applications because no closed-form solutions (i.e. a formula such as Black-Scholes to derive the option price) exists.
+\end{frame}
+
+\begin{frame}{Asian Option Payoff (Path-Dependent)}
+	\begin{center}
+		\begin{tikzpicture}[scale=0.5]
+			
+			% Axes
+			\draw[->] (0,0) -- (10,0) node[right] {$t$};
+			\draw[->] (0,0) -- (0,5) node[above] {$S_t$};
+			
+			% Simulated price path
+			\draw[thick, blue]
+			(0,2) 
+			.. controls (1,3) and (2,1.5) .. (3,2.5)
+			.. controls (4,3.5) and (5,2) .. (6,3)
+			.. controls (7,4) and (8,2.5) .. (9,3.5);
+			
+			% Time grid points
+			\foreach \x in {1,2,3,4,5,6,7,8,9}
+			{
+				\draw[dashed, gray!50] (\x,0) -- (\x,4.5);
+			}
+			
+			% Sampled points on path
+			\foreach \x/\y in {
+				1/2.7, 2/1.8, 3/2.5, 4/3.2, 5/2.4, 6/3, 7/3.8, 8/2.9, 9/3.5}
+			{
+				\filldraw[red] (\x,\y) circle (2pt);
+			}
+			
+			% Average level line
+			\draw[thick, red!70!black, dashed] (0,2.9) -- (9.5,2.9)
+			node[right] {$\bar{S}$};
+			
+			% Strike line
+			\draw[thick, black, dotted] (0,2.3) -- (9.5,2.3)
+			node[right] {$K$};
+			
+			% Labels
+			\node at (5,-0.8) {Simulated price path};
+			\node[red!70!black] at (4.8,3.3) {Average};
+			
+		\end{tikzpicture}
+	\end{center}
+	\footnotesize
+	\vspace{0.1cm}
+	
+	\textbf{Asian Call Payoff:}
+	\[
+	\max\!\left(\frac{1}{N}\sum_{i=1}^N S_{t_i} - K,\; 0\right)
+	\]
+	
+	\vspace{0.3cm}
+	
+	\textbf{Key idea:}
+	\begin{itemize}
+		\item Payoff depends on the \emph{entire path} (not just $S_T$)
+		\item No closed form in general $\Rightarrow$ simulate many paths
+		\item Monte Carlo:
+		\[
+		\text{Price} \approx e^{-rT}\frac{1}{M}\sum_{m=1}^M \text{Payoff}^{(m)}
+		\]
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Example: Risk Management}
+	Value-at-Risk:
+	\[
+	VaR_\alpha = \inf \{x: P(L \le x) \ge \alpha \}
+	\]
+	
+	Estimated via simulation of losses:
+	\begin{itemize}
+		\item portfolio simulation
+		\item empirical quantiles
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Summary}
+	\begin{itemize}
+		\item Monte Carlo = numerical expectation
+		\item Error rate: $O(N^{-1/2})$
+		\item Variance reduction is crucial
+		\item Applications are extremely broad and can provide a solution when no closed-form available.
+	\end{itemize}
+\end{frame}
+
+
+\begin{comment}
+	\begin{frame}{Monte Carlo Pricing}
+		\begin{itemize} 
+			\item Under risk-neutral measure: \[ S_T = S_0 e^{(r-\frac12\sigma^2)T + \sigma\sqrt{T}Z}, \quad Z\sim N(0,1). \] 
+			\item European call price estimator: \[ \hat{C}_0 = e^{-rT} \frac{1}{N} \sum_{i=1}^N (S_T^{(i)} - K)^+. \] 
+			\item Convergence rate: \[ \text{RMSE} \sim \frac{1}{\sqrt{N}}. \] 
+			\item Useful for: 
+			\begin{itemize} 
+				\item Exotics 
+				\item High-dimensional derivatives 
+				\item Non-standard dynamics 
+			\end{itemize} 
+		\end{itemize} 
+	\end{frame}
+	\begin{frame}{When to Use Each Pricing Method?}
+		\textbf{Binomial Trees}
+		\begin{itemize}
+			\item American options (early exercise)
+			\item Discrete dividends or discrete features
+			\item Transparent and intuitive
+		\end{itemize}
+		\textbf{Black--Scholes (Closed Form)}
+		\begin{itemize}
+			\item European vanilla options
+			\item Fast, analytical Greeks
+			\item Assumes constant volatility and interest rate
+		\end{itemize}
+		\textbf{Monte Carlo Simulation}
+		\begin{itemize}
+			\item Path-dependent options (Asian, Lookback, Barrier)
+			\item High-dimensional problems (basket options)
+			\item Flexible models: stochastic volatility, jumps, local vol
+		\end{itemize}
+	\end{frame}
+	
+	
+	
+	\begin{frame}{Black--Scholes as the Limit of Binomial Trees}
+		As the number of steps $N$ increases:
+		
+		\[ u = e^{\sigma\sqrt{\Delta t}}, \qquad d = e^{-\sigma\sqrt{\Delta t}}. \]
+		
+		\[ q = \frac{(1+r\Delta t)-d}{u-d}. \]
+		
+		In the limit $\Delta t \to 0$: \[ S_T = S_0 e^{\left(r-\frac12\sigma^2\right)T + \sigma W_T}. \]
+		
+		\begin{itemize} 
+			\item The binomial model converges to geometric Brownian motion. 
+			\item The pricing formula converges to the Black--Scholes PDE. 
+		\end{itemize} 
+	\end{frame}
+	
+	\begin{frame}{CRR: Matching Variance of GBM}
+		\large
+		Under geometric Brownian motion (GBM),
+		\[
+		\ln\left(\frac{S_{t+\Delta t}}{S_t}\right)
+		\sim 
+		N\!\left((\mu - \tfrac12\sigma^2)\Delta t,\ \sigma^2\Delta t\right).
+		\]
+		
+		\medskip
+		\textbf{Variance of log-returns:}
+		\[
+		\mathrm{Var} = \sigma^2 \Delta t.
+		\]
+		
+		\medskip
+		\textbf{CRR chooses:}
+		\[
+		u = e^{\sigma\sqrt{\Delta t}}, \qquad d = e^{-\sigma\sqrt{\Delta t}}.
+		\]
+		
+		\medskip
+		\textbf{Then:}
+		\[
+		\ln(u) - \ln(d) = 2\sigma\sqrt{\Delta t},
+		\]
+		which gives the same variance as GBM.
+		
+		\medskip
+		Thus the binomial model has the correct volatility.
+	\end{frame}
+	
+	\begin{frame}{Binomial Model Parameters}
+		\large
+		The Cox--Ross--Rubinstein (CRR) model gives a specific choice of up- and down-factors:
+		\[
+		u = e^{\sigma\sqrt{\Delta t}},
+		\qquad
+		d = e^{-\sigma\sqrt{\Delta t}}.
+		\]
+		\textbf{Goal:} Make the discrete binomial tree converge to the continuous 
+		Black--Scholes model as $\Delta t \to 0$.
+		\begin{itemize}
+			\item Matches volatility of geometric Brownian motion (GBM)
+			\item Ensures no-arbitrage at every step
+			\item Produces the correct lognormal distribution in the limit
+			\item Leads to the Black--Scholes price as the number of steps increases
+		\end{itemize}
+	\end{frame}
+	
+	
+	\begin{frame}{CRR: Ensuring No-Arbitrage}
+		\large
+		Given 
+		\[
+		u = e^{\sigma\sqrt{\Delta t}}, \qquad d = e^{-\sigma\sqrt{\Delta t}},
+		\]
+		we automatically have:
+		\[
+		d < e^{r\Delta t} < u.
+		\]
+		
+		\textbf{Therefore:}
+		\[
+		q = \frac{e^{r\Delta t} - d}{u - d}
+		\]
+		satisfies 
+		\[
+		0 < q < 1.
+		\]
+		
+		\medskip
+		This guarantees:
+		\begin{itemize}
+			\item No-arbitrage in the one-step model
+			\item A valid risk-neutral probability
+			\item Correct pricing by discounted expectation
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{CRR: Convergence to Black--Scholes}
+		\large
+		As the number of steps $N\to\infty$ with $\Delta t = T/N$:
+		\[
+		u = e^{\sigma\sqrt{\Delta t}} \to 1, \qquad 
+		d = e^{-\sigma\sqrt{\Delta t}} \to 1.
+		\]
+		
+		The binomial process converges to the GBM solution:
+		\[
+		S_T = S_0\,
+		\exp\!\left(\left(r-\tfrac12\sigma^2\right)T + \sigma W_T\right).
+		\]
+		
+		\medskip
+		
+		\textbf{Therefore:}
+		\begin{itemize}
+			\item CRR binomial prices converge to Black--Scholes prices.
+			\item Delta hedges in the binomial model converge to BSM hedges.
+			\item The binomial model becomes a discrete-time approximation of BSM.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{CRR Model: The Big Picture}
+		\large
+		The CRR specification
+		\[
+		u = e^{\sigma\sqrt{\Delta t}}, \qquad d = e^{-\sigma\sqrt{\Delta t}}
+		\]
+		
+		is chosen to ensure:
+		\begin{itemize}
+			\item Correct \textbf{volatility} (matches GBM variance)
+			\item Correct \textbf{risk-neutral drift} (via $q$)
+			\item \textbf{No-arbitrage} for any time step
+			\item \textbf{Convergence} to the Black--Scholes model
+		\end{itemize}
+		
+		\medskip
+		\textbf{Interpretation:}  
+		CRR is the “discrete-time version” of Black--Scholes.
+	\end{frame}
+\end{comment}
+
+

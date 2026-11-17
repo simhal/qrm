@@ -1,0 +1,116 @@
+\documentclass{beamer}
+
+\usetheme{default}
+
+\usepackage{amsmath,amssymb,siunitx}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{textgreek}
+\usepackage{comment}
+\usepackage{verbatim}
+\usepackage{listings}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{etoolbox}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+
+\title{Quantitative Risk Management \& Derivatives Pricing}
+
+\author{Stefan Vincenz}
+
+\institute{
+	\href{mailto:R78994@fhwn.ac.at}{R78994@fhwn.ac.at}
+}
+
+%\date{\today}
+\date{May 20, 2026}
+
+\makeatletter
+
+\newcounter{sectionstartframe}
+
+\AtBeginSection[]{
+	% store global frame number at section start
+	\setcounter{sectionstartframe}{\value{framenumber}}
+	
+	\begin{frame}
+		\vfill
+		\tableofcontents[
+		sections={\thesection},
+		subsectionstyle=show/show/hide
+		]
+	\end{frame}
+}
+
+\setbeamertemplate{footline}{
+	\hfill
+	\number\numexpr\value{framenumber}-\value{sectionstartframe}\relax
+	/
+	\number\numexpr\insertsectionendpage-\value{sectionstartframe}\relax
+	\hspace{1em}
+}
+
+\makeatother
+
+
+\begin{document}
+\begin{frame}[plain]
+    \maketitle
+\end{frame}
+
+%\section{Course Overview / Administrative}
+%\input{0_Admin.tex}
+
+%\section{Basic Concepts in Quantitative Risk Management}
+%\input{1_BasicsQRM.tex}
+
+% Notes session 1: Excessive text on some slides, that is not even necessary for what students need to know at the end. Correlations vs. dependence should be at "recap" section. Try to illustrate more, what is going on for non-technical students. Explain the concept of autocorrelation in recap
+
+%\section{Empirical properties of financial data}
+%\input{2_EmpiricalProperties.tex}
+
+%\section{Dynamic risk models and integrated risk management}
+%\input{3_DynamicRiskModels.tex}
+
+% Notes session 2: Break it down to even easier steps. Try to visualise more. There was an error in one of the QQPLOTS (empirical data less heavy than qqnormal).
+
+%\section{Foundations of mathematical finance}
+%\input{4_FoundationsMathematicalFinance.tex}
+
+%\section{Recap Exam 1}
+%\input{5.0_RecapExam1.tex}
+
+%\section{Binomial tree and Black-Scholes model}
+%\input{5_BinomialTree.tex}
+
+%\section{Introduction to hedging}
+%\input{6_IntroductionHedging.tex}
+
+%\section{Optional Topic: Monte Carlo Simulation}
+%\input{7_OptionalTopic_MCSimulation.tex}
+
+%\section{Recap Exam 2}
+\input{8.0_RecapExam2.tex}
+
+\section{Optional Topic: Credit Risk and Derivatives}
+\input{8_OptionalTopic_CreditRisk.tex}
+
+\section{Course Evaluation}
+\begin{frame}{Course Evaluation}
+	\begin{figure}[h]
+		\centering
+		\includegraphics[width=0.6\textwidth]{..//QR_Code_Bewertung_LV.png}
+		\caption{Course Evaluation. Direct Link:
+			\url{https://evasys.fhwn.ac.at/evasys/online.php?pswd=4MYC6}
+		}
+		\label{fig:QRCode}
+	\end{figure}
+\end{frame}
+	
+
+\end{document}

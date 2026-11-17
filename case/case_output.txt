@@ -1,0 +1,164 @@
+﻿
+=== Factor correlation matrix ===
+        EqEU  EqUS  EqEM FX_USD FX_EM Y_EUR Y_USD Spread
+EqEU    1.00  0.80  0.65   -0.2   0.4  0.20   0.2   -0.6
+EqUS    0.80  1.00  0.65   -0.3   0.4  0.20   0.2   -0.5
+EqEM    0.65  0.65  1.00   -0.2   0.5  0.15   0.1   -0.5
+FX_USD -0.20 -0.30 -0.20    1.0   0.3  0.00   0.2    0.2
+FX_EM   0.40  0.40  0.50    0.3   1.0  0.10   0.0   -0.4
+Y_EUR   0.20  0.20  0.15    0.0   0.1  1.00   0.7   -0.2
+Y_USD   0.20  0.20  0.10    0.2   0.0  0.70   1.0   -0.2
+Spread -0.60 -0.50 -0.50    0.2  -0.4 -0.20  -0.2    1.0
+
+=== Position exposures (EUR m per unit factor change) ===
+        EqEU EqUS EqEM FX_USD FX_EM Y_EUR Y_USD Spread
+EqEU      25    0    0      0     0     0     0      0
+EqUS       0   20    0     20     0     0     0      0
+EqEM       0    0   10      0    10     0     0      0
+GovEUR     0    0    0      0     0  -140     0      0
+GovUS      0    0    0     15     0     0   -90      0
+CorpEUR    0    0    0      0     0   -50     0    -50
+
+=== Portfolio factor exposures e0 ===
+  EqEU   EqUS   EqEM FX_USD  FX_EM  Y_EUR  Y_USD Spread 
+    25     20     10     35     10   -190    -90    -50 
+
+=== Block 1: portfolio risk (EUR m, 1 month, normal, mu = 0) ===
+sigma_m sigma_a   VaR99   ES975   VaR95    ES95 
+  2.466   8.541   5.736   5.764   4.055   5.086 
+ES/VaR multipliers: VaR99 2.326  ES97.5 2.338  VaR95 1.645  ES95 2.063
+
+=== Block 1: Euler contributions per position (monthly sigma) ===
+                  position  V vol_pa sigma_m RC_sigma RC_pct RC_VaR99 weight_pct
+EqEU         Equity Europe 25   16.0   1.155    0.994   40.3    2.313         25
+EqUS            Equity USA 20   15.6   0.900    0.786   31.9    1.827         20
+EqEM             Equity EM 10   26.5   0.764    0.624   25.3    1.452         10
+GovEUR      Gov. bonds EUR 20    5.6   0.323    0.008    0.3    0.018         20
+GovUS        Gov. bonds US 15    8.7   0.377    0.020    0.8    0.046         15
+CorpEUR Corp. bonds EUR IG 10    4.1   0.118    0.034    1.4    0.078         10
+Sum of stand-alone sigmas 3.638 vs portfolio sigma 2.466 -> diversification 1.172 (32.2%)
+
+Position correlation matrix:
+         EqEU  EqUS  EqEM GovEUR GovUS CorpEUR
+EqEU     1.00  0.72  0.64  -0.20 -0.31    0.10
+EqUS     0.72  1.00  0.64  -0.21  0.00    0.00
+EqEM     0.64  0.64  1.00  -0.15 -0.08    0.11
+GovEUR  -0.20 -0.21 -0.15   1.00  0.43    0.88
+GovUS   -0.31  0.00 -0.08   0.43  1.00    0.27
+CorpEUR  0.10  0.00  0.11   0.88  0.27    1.00
+
+=== Block 1: Euler contributions per risk factor ===
+                  factor exposure RC_sigma RC_pct
+EqEU       Equity Europe       25    0.994   40.3
+EqUS    Equity USA (USD)       20    0.746   30.2
+EqEM   Equity EM (local)       10    0.433   17.6
+FX_USD        USD vs EUR       35    0.070    2.8
+FX_EM       EM FX vs EUR       10    0.191    7.7
+Y_EUR          EUR yield     -190    0.011    0.4
+Y_USD          USD yield      -90   -0.010   -0.4
+Spread     EUR IG spread      -50    0.031    1.3
+
+=== Block 1 hand exercises ===
+Two-asset: sigma_P = 13.7405, RC = 11.5280, 2.2124 (pct 83.9 / 16.1), VaR99 = 31.965, ES97.5 = 32.122
+  variance terms: 144.0 + 16.0 + 2*14.4
+Practice problem linearised losses: -30 28 -3 61  exact: -30.82 27.58 -3.02 58.84 
+ VaR   ES 
+28.0 55.5 
+HS 10 obs, alpha 0.9:VaR  ES 
+3.6 5.1 
+HS 10 obs, alpha 0.8: VaR   ES 
+2.40 4.35 
+HS 10 obs, alpha 0.75: VaR   ES 
+2.40 3.96 
+
+=== Block 2: market data (illustrative) ===
+USD: S = 0.90909 EUR, F(1y) = 0.89109 EUR, forward premium -1.98%; in USD per EUR: 1.1000 -> 1.1222
+JPY: S = 0.0062500 EUR, F(1y) = 0.0063445 EUR, forward premium 1.51%; in JPY per EUR: 160.00 -> 157.62
+USD 3m forward: 0.90456 EUR per USD = 1.1055 USD per EUR
+
+Step 1 rates: DV01 EUR curve = EUR 19000; USD curve = EUR 9000 = USD 9900
+  Bund future: value EUR 130000, DV01 EUR 104 -> N = 182.7
+  10y T-note future: value USD 110000, DV01 USD 71.50 -> N = 138.5
+  Alternative: pay fixed in 10y EUR swaps, DV01 8,048 per 10m -> notional EUR 23.6 m
+
+Step 2 FX: USD exposure EUR 35.0 m; sell forward EUR 25.0 m of USD (= USD 27.5 m); hedge cost approx EUR 0.50 m p.a. (1.98%)
+
+Step 3 equity: Euro Stoxx 50 fut EUR 55000 -> N = 227.3; E-mini S&P USD 325000 -> N = 33.8; MSCI EM fut USD 65000 -> N = 84.6
+
+=== Block 2: risk after each step (EUR m, 1 month) ===
+                       sigma_m sigma_a VaR99 ES975 VaR95  ES95
+0 Unhedged               2.466   8.541 5.736 5.764 4.055 5.086
+1 + Rate hedge           2.543   8.809 5.916 5.945 4.183 5.245
+2 + FX hedge             2.550   8.832 5.931 5.960 4.194 5.259
+3 + Equity beta to 0.5   1.284   4.448 2.987 3.002 2.112 2.648
+Full beta hedge instead of 0.5:
+sigma_m sigma_a   VaR99   ES975   VaR95    ES95 
+  0.454   1.572   1.056   1.061   0.747   0.936 
+
+Factor contributions to monthly sigma per step:
+                  0 Unhedged 1 + Rate hedge 2 + FX hedge 3 + Equity beta to 0.5
+Equity Europe          0.994          1.025        1.075                  0.521
+Equity USA (USD)       0.746          0.772        0.833                  0.394
+Equity EM (local)      0.433          0.440        0.465                  0.224
+USD vs EUR             0.070          0.083       -0.029                  0.018
+EM FX vs EUR           0.191          0.190        0.170                  0.093
+EUR yield              0.011          0.000        0.000                  0.000
+USD yield             -0.010          0.000        0.000                  0.000
+EUR IG spread          0.031          0.033        0.036                  0.035
+
+Exposures per step:
+       0 Unhedged 1 + Rate hedge 2 + FX hedge 3 + Equity beta to 0.5
+EqEU           25             25           25                   12.5
+EqUS           20             20           20                   10.0
+EqEM           10             10           10                    5.0
+FX_USD         35             35           10                   15.0
+FX_EM          10             10           10                    5.0
+Y_EUR        -190              0            0                    0.0
+Y_USD         -90              0            0                    0.0
+Spread        -50            -50          -50                  -50.0
+
+Only rate hedge vs unhedged sigma_m:  2.543  vs  2.466 
+
+Options on Euro Stoxx 50 (S=5500, T=0.5, sigma=18%, r=2%, q=3%), contracts to cover EUR 25m: 454.5
+  Put K=4950 (90%): 80.4 points = 1.46% of S, cost EUR 0.365 m, delta -0.194
+  Put K=4400 (80%): 10.9 points = 0.20% of S
+  Put spread 90/80: 69.4 points = 1.26% of S, cost EUR 0.316 m
+  Call K=6050 (110%): 88.9 points = 1.62% -> collar 90/110 net cost -8.5 points (-0.16%)
+  Zero-cost collar call strike: 6096 (110.8%)
+  Package delta (per unit index) long index + put90: 0.806; + short call110: 0.575
+
+=== Block 2 unit 5: single-name example ===
+sigma_P = 0.1859, R2 = 0.896, residual after beta hedge = 0.0600, hedge reduces vol by 67.7%
+Tracking error vs benchmark (unhedged) = 0.0621
+Contracts for full beta hedge (beta 1.1, EUR 25m): 500.0; monthly residual sigma EUR 0.433 m, VaR99 EUR 1.007 m
+
+=== Cross hedge ===
+h* = 0.960, effectiveness rho^2 = 0.64
+N* for Q_A = 10m, Q_F = 125k: 76.8
+
+=== Credit ===
+Spread risk of corp sleeve: monthly sigma EUR 0.058 m; spread DV01 EUR 5000; +100bp shock -> EUR -0.50 m
+
+Simulated t4 losses: VaR99 6.549, ES99 9.153; normal VaR99 5.736
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+Group contributions (monthly sigma):
+       0 Unhedged 1 + Rate hedge 2 + FX hedge 3 + Equity beta to 0.5
+Equity      2.173          2.237        2.373                  1.138
+FX          0.261          0.273        0.141                  0.111
+Rates       0.001          0.000        0.000                  0.000
+Credit      0.031          0.033        0.036                  0.035
+null device 
+          1 
+Figure bond: 10y 9% coupon at 9%: P=100.00, Dmod=6.42
+null device 
+          1 
+null device 
+          1 
+
+Figures written to guides/figures 

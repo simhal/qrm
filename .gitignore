@@ -1,0 +1,55 @@
+# --- Secrets -------------------------------------------------------------
+.env
+.env.*
+.Renviron
+# hardcoded Datastream credentials - move them to .env/.Renviron before tracking
+r_scripts/8_CreditSpreads_ENTHAELT_ZUGANGSDATEN.R
+*_ZUGANGSDATEN*
+
+# --- Build intermediates (build.ps1) -------------------------------------
+guides/_print/
+
+# --- R -------------------------------------------------------------------
+.Rhistory
+.RData
+.Rapp.history
+.Rproj.user/
+*.Rproj
+.httr-oauth
+*_cache/
+*_files/
+
+# --- LaTeX ---------------------------------------------------------------
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+course_material/*.pdf
+projects/*.pdf
+
+# --- Local data ----------------------------------------------------------
+data/
+*.rds
+*.csv
+*.xlsx
+
+# --- Editors / OS --------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

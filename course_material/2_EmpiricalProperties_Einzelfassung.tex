@@ -1,0 +1,135 @@
+\documentclass{beamer}
+\usetheme{default}
+
+\usepackage{amsmath,amssymb,siunitx}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{textgreek}
+
+\title{Empirical Properties of Financial Data}
+\author{Stefan Vincenz}
+\begin{document}
+\begin{frame}[plain]
+    \maketitle
+\end{frame}
+
+%\frame{\titlepage}
+
+%---------------------------------------------------------
+\begin{frame}{Prices and Returns}
+	\begin{itemize}
+		\item Financial time series typically analyzed via \textbf{log-returns}
+		\[
+		R_t = \log(P_t) - \log(P_{t-1})
+		\]
+		\item Log-returns preferred because:
+		\begin{itemize}
+			\item time-additive
+			\item approximately equal to simple returns for small changes
+			\item naturally arises in continuous-time models
+		\end{itemize}
+		\item Returns are usually mean-adjusted and standardized for analysis
+	\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------
+\begin{frame}{Distributional Properties of Asset Returns}
+	\small
+	\begin{itemize}
+		\item \textbf{Non-IID Returns:} 
+		Financial return series are not independent and identically distributed, even though linear autocorrelation in raw returns is weak.
+		
+		\item \textbf{Volatility Clustering:}
+		Periods of high volatility tend to be followed by high volatility, and calm periods by calm periods.
+		
+		\item \textbf{Non-Normality and Heavy Tails:}
+		Return distributions deviate from the Gaussian assumption and exhibit fatter tails.
+		
+		\item \textbf{Longer-Interval Return Series:}
+		Phenomena of return distributions become less pronounced with longer intervals. I.e. less volatility clustering, more iid, less heavy tailed and more normal. 
+		
+		\item \textbf{Persistence in Nonlinear Transformations:}
+		Although $R_t$ shows little serial correlation, nonlinear functions such as $|R_t|$ and $R_t^2$
+		display strong and persistent autocorrelation.
+		
+		%\item \textbf{Conditional Mean Close to Zero:}
+		%Expected returns over short horizons are typically small relative to their volatility.
+		
+		\item \textbf{Excess Kurtosis:}
+		Empirical kurtosis values exceed the Gaussian benchmark of $3$.
+		
+		\item \textbf{Skewness:}
+		Return distributions often exhibit asymmetry, with losses frequently larger than gains (left-skew).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Multivariate Stylized Facts}
+	\begin{itemize}
+		\item \textbf{Weak Cross-Correlation in Raw Returns:}
+		Apart from contemporaneous dependence, there is little evidence of cross-correlation between returns.
+		
+		\item \textbf{Strong Cross-Correlation in Volatility:}
+		Absolute and squared returns show pronounced cross-correlation across assets, indicating co-movements in volatility.
+		
+		\item \textbf{Time-Varying Correlation:}
+		Correlations between return series are not constant over time and tend to increase in periods of market stress.
+		
+		\item \textbf{Dependence in Extremes:}
+		Extreme returns in one market are often accompanied by extreme returns in other markets,
+		reflecting tail dependence and joint crashes.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Non-IID Returns, Volatility Clustering}
+	\includegraphics[width=\textwidth]{SPX_Daily_Return_Realized_Simulated.pdf}
+\end{frame}
+
+\begin{frame}{Non-Normality and Heavy Tails}
+	\includegraphics[width=\textwidth]{SPX_NonNormality_HeavyTails.pdf}
+\end{frame}
+
+\begin{frame}{Return Frequency and Normality}
+	\includegraphics[width=\textwidth]{SPX_Return_Normality_Frequency.pdf}
+\end{frame}
+
+\begin{frame}{Persistence in Nonlinear Transformations}
+	\includegraphics[width=\textwidth]{SPX_Autocorrelation_Realized_Simulated.pdf}
+\end{frame}
+
+\begin{frame}{Excess Kurtosis and Skewness}
+	\includegraphics[width=\textwidth]{SPX_Skewness_Kurtosis.pdf}
+\end{frame}
+
+\begin{frame}{Cross-Correlation in Returns \& Variance}
+	\includegraphics[width=\textwidth]{Siemens_BMW_CCF.pdf}
+	The cross-correlation function at lag $k$ measures the correlation between $r_t^{Siemens}$ and $r_{t-k}^{BMW}$.
+\end{frame}
+
+\begin{frame}{Time-Varying Correlation}
+	\includegraphics[width=\textwidth]{Siemens_BMW_roll_correlation.pdf}
+\end{frame}
+
+\begin{frame}{Dependence in Extremes}
+	\includegraphics[width=\textwidth]{Siemens_BMW_taildependence.pdf}
+\end{frame}
+
+%---------------------------------------------------------
+\begin{frame}{Summary}
+	\begin{itemize}
+		\item Returns are non-Gaussian, heavy-tailed, and skewed
+		\item Little autocorrelation in returns, strong autocorrelation in volatility
+		\item Volatility is persistent
+		\item Joint extreme events occur more often than normal theory predicts
+		\item These empirical facts drive modern quantitative risk management
+		\item Empirical properties motivate:
+		\begin{itemize}
+			\item ARMA / GARCH models
+			\item heavy-tailed distributions / Extreme value theory
+			\item copulas (dependence structure)
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\end{document}

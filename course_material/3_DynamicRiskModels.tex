@@ -1,0 +1,756 @@
+
+
+\begin{frame}{Motivation}
+	\begin{itemize}
+		\item Many economic and financial time series show:
+		\begin{itemize}
+			\item Serial correlation in the mean
+			\item Time-varying volatility (volatility clustering)
+		\end{itemize}
+		\item Autoregressive Moving Average (ARMA) models: capture dynamics in the \textbf{conditional mean}
+		\item Exponentially Weighted Moving Average (EWMA) and (Generalized) Autoregressive Conditional Heteroskedasticity (ARCH/GARCH) models capture dynamics in the \textbf{conditional variance}
+		\item Widely used in macroeconomics and finance
+	\end{itemize}
+\end{frame}
+
+\subsection{ARMA}
+
+%---------------------------------------------------------
+\begin{frame}{Necessary Assumptions}
+	
+	\textbf{Covariance Stationarity (Weak Stationarity)}
+	\begin{itemize}
+		\item A stochastic process $\{X_t\}$ is \emph{covariance/weakly stationary} if:
+		\[
+		\mathbb{E}[X_t] = \mu \quad \forall t
+		\]
+		\[
+		\mathrm{Var}(X_t) = \sigma^2 < \infty \quad \forall t
+		\]
+		\[
+		\mathrm{Cov}(X_t, X_{t+h}) = \gamma(h) \quad \text{depends only on } h
+		\]
+		\item Mean is constant, variance is constant, and autocovariance depends only on the lag.
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\textbf{White Noise}
+	\begin{itemize}
+		\item A process $\{\varepsilon_t\}$ is \emph{white noise} if:
+		\[
+		\mathbb{E}[\varepsilon_t] = 0, \qquad
+		\mathrm{Var}(\varepsilon_t) = \sigma^2 < \infty
+		\]
+		\[
+		\mathrm{Cov}(\varepsilon_t, \varepsilon_{t+h}) = 0
+		\quad \text{for all } h \neq 0
+		\]
+		\item White noise is covariance stationary with zero autocorrelation.
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Capturing Conditional Mean: The AR(p) Model}
+	
+	\begin{itemize}
+		\item AR(p): 
+		\[
+		y_t = \phi_0 + \phi_1 y_{t-1} + \dots + \phi_p y_{t-p} + \varepsilon_t
+		\]
+		\item $\varepsilon_t$: white noise, $E[\varepsilon_t]=0$, $\text{Var}(\varepsilon_t)=\sigma^2$
+		\item Current value ($y_t$) depends on its own past values ($y_{t-1}$, $\dots$, $y_{t-p}$)
+		\item Stationarity of process requires roots of
+		\[
+		1 - \phi_1 z - \dots - \phi_p z^p = 0
+		\]
+		to lie outside the unit circle.
+		\item If at least one root of
+		\[
+		1 - \phi_1 z - \dots - \phi_p z^p = 0
+		\]
+		lies \textbf{on or inside} the unit circle, the process is not covariance stationary.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{AR(p) Model}
+	
+	Example: AR(1) process: $y_t = \phi_0 + \phi_1 y_{t-1} + \varepsilon_t$
+	\vspace{0.5cm}
+	\begin{itemize}
+		\item \textbf{Unit root case ($\phi_1=1$)} (root on unit circle):
+		\begin{itemize}
+			\item Random walk–type behavior (e.g. $y_t = y_{t-1} + \varepsilon_t$)
+			\item Mean is not constant, variance grows over time
+			\item Persistent shocks $\Rightarrow$ no mean reversion
+		\end{itemize}
+		
+		\bigskip
+		\item \textbf{Explosive case ($\phi_1=1.1$)} (root inside unit circle):
+		\begin{itemize}
+			\item Shocks amplify rather than decay
+			\item Variance diverges and series explodes
+		\end{itemize}
+		
+		\bigskip
+		\item \textbf{Typical remedies}:
+		\begin{itemize}
+			\item Difference the series to induce stationarity
+			\item Remove deterministic trends if present
+			\item Consider cointegration if multiple nonstationary series move together
+		\end{itemize}
+		
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{AR(1) Simulation}
+	\includegraphics[width=\textwidth]{images//AR1_process_simulation.pdf}
+\end{frame}
+
+\begin{frame}{MA(q) Model}
+	\begin{itemize}
+		\item MA(q):
+		\[
+		y_t = \mu + \varepsilon_t + \theta_1 \varepsilon_{t-1}
+		+ \dots + \theta_q \varepsilon_{t-q},
+		\]
+		\item $\varepsilon_t$: white noise, $E[\varepsilon_t]=0$, $\text{Var}(\varepsilon_t)=\sigma^2$
+		\item $y_t$ is a finite linear combination of white noise shocks.
+		\item Mean, variance, and autocovariances depend only on $\sigma^2$ and the
+		coefficients $\theta_i$, not on $t$.
+	\end{itemize}
+	\[
+	\Rightarrow \text{MA(q) is always covariance stationary.}
+	\]
+\end{frame}
+
+\begin{frame}{MA(q) Model}
+	\textbf{Invertibility}
+	\begin{itemize}
+		\item Define the MA polynomial
+		\[
+		\Theta(z) = 1 + \theta_1 z + \dots + \theta_q z^q.
+		\]
+		\item The MA(q) process is \emph{invertible} if all roots of
+		\[
+		\Theta(z) = 0
+		\]
+		lie \textbf{outside the unit circle}.
+		\item Then the model can be written as a convergent AR($\infty$):
+		\[
+		\varepsilon_t = \sum_{j=0}^{\infty} \psi_j (y_{t-j} - \mu),
+		\]
+		implying a unique representation and well-defined shocks.
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{MA(1) Simulation}
+	\includegraphics[width=\textwidth]{images//MA1_process_simulation.pdf}
+\end{frame}
+
+\begin{frame}{ARMA(p,q) Model}
+	
+	\begin{itemize}
+		\item Combines AR and MA dependence
+		\item Requires:
+		\begin{itemize}
+			\item AR polynomial to be stationary
+			\item MA polynomial to be invertible
+		\end{itemize}
+	\end{itemize}
+	\vspace{0.5cm}
+	ARMA(p,q):
+	\[
+	y_t = \phi_0 
+	\;+\; 
+	\underbrace{\sum_{i=1}^p \phi_i y_{t-i}}_{\text{AR part}} 
+	\;+\; 
+	\varepsilon_t + \underbrace{\sum_{j=1}^q \theta_j \varepsilon_{t-j}}_{\text{MA part}}
+	\]
+	
+\end{frame}
+
+\begin{frame}{ARMA(1,1) Simulation}
+	\includegraphics[width=\textwidth]{images//ARMA11_process_simulation.pdf}
+\end{frame}
+
+\begin{comment}
+	\begin{frame}{ARMA Forecasting}
+		\begin{itemize}
+			\item Goal: compute conditional expectation
+			\[
+			\hat{y}_{t+h|t} = \mathbb{E}(y_{t+h}\mid \mathcal{F}_t)
+			\]
+			\item One-step-ahead forecast uses observed values
+			\item Multi-step forecasts use previous forecasts
+			\item Forecast error variance increases with horizon
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Example: AR(1) Forecast}
+		\[
+		y_t = \phi y_{t-1} + \varepsilon_t
+		\]
+		\[
+		\hat{y}_{t+1|t} = \phi y_t
+		\]
+		\[
+		\hat{y}_{t+h|t} = \phi^h y_t
+		\]
+		\[
+		\text{Var}(y_{t+h}|\mathcal{F}_t) 
+		= \sigma^2 \sum_{i=0}^{h-1} \phi^{2i}
+		\]
+	\end{frame}
+\end{comment}
+
+\begin{frame}{Capturing Conditional Variance}
+	Volatility is central for:
+	\begin{itemize}
+		\item Value-at-Risk (VaR)
+		\item Expected Shortfall
+		\item Derivatives pricing
+		\item Portfolio optimization
+	\end{itemize}
+	
+	Empirical facts about returns:
+	\begin{itemize}
+		\item Returns are approximately uncorrelated.
+		\item Squared returns are strongly autocorrelated.
+		\item Volatility clusters over time.
+	\end{itemize}
+	
+	$\Rightarrow$ Constant variance assumption is inappropriate.
+\end{frame}
+
+\begin{frame}{Historical Volatility}
+	Return measurement:
+	\[ r_t = \frac{S_t-S_{t-1}}{S_{t-1}} \approx log(S_t) - log(S_{t-1}) \]
+	
+	Volatility measurement (unbiased):
+	\begin{equation}\label{eq:vol}
+		\hat{\sigma}^2_t = \frac{1}{t-1}\sum_{i=1}^{t}(r_i - \bar{r})^2
+	\end{equation}
+	
+	For risk purposes, adjust Equation \ref{eq:vol}
+	\begin{itemize}
+		\item $\bar{r}$ is zero (realistic with daily data)
+		\item $t-1$ replaced by $t$
+	\end{itemize}
+\end{frame}
+
+\subsection{Historical Volatility}
+
+\begin{frame}{Historical Volatility}
+	
+	Equation \ref{eq:vol} then simplifies to:
+	\begin{equation}\label{eq:vol_adj}
+		\hat{\sigma}_t^2 = \frac{1}{t}\sum_{i=1}^{t}r_i^2
+	\end{equation}
+	
+	Implicit assumptions:
+	\begin{itemize}
+		\item Variance is constant.
+		\item All observations equally informative.
+	\end{itemize}
+	
+	Problem:
+	\begin{itemize}
+		\item Volatility changes over time.
+		\item Estimate reacts slowly to regime shifts.
+	\end{itemize}
+	Empirical observation:
+	\begin{itemize}
+		\item Recent shocks matter more.
+		\item Old shocks decay in influence.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Weighting Scheme}
+	
+	\begin{itemize}
+		\item Equation \ref{eq:vol_adj} gives equal weights to each of $r_1, r_2, \dots, r_t$
+		\item Our objective is to estimate $\hat{\sigma}_t$, i.e. the volatility on day t.
+		\item Give more weight to recent data:
+		\begin{equation}\label{eq:vol_weighting}
+			\hat{\sigma}_t^2 = \sum_{i=1}^{t}\alpha_i r_i^2
+		\end{equation}
+		with $\sum_{i=1}^{t} \alpha_i = 1$
+		\item Extend Equation \ref{eq:vol_weighting} with long-run average variance rate:
+		\begin{equation}\label{eq:vol_weighting_lr_mean}
+			\hat{\sigma}_t^2 = \gamma V_L + \sum_{i=1}^{t}\alpha_i r_i^2
+		\end{equation}
+		where $V_L$ is the long-run variance rate and $\gamma$ the weight assigned to $V_L$, and $\gamma + \sum_{i=1}^{t} \alpha_i = 1$. Equation \ref{eq:vol_weighting_lr_mean} is known as ARCH model.
+	\end{itemize}
+\end{frame}
+
+\subsection{EWMA Model}
+
+\begin{frame}{Exponential Weighting Scheme}
+	Exponentially Weighted Moving Average (EWMA):
+	\begin{itemize}
+		\item Weight recent squared returns more heavily.
+		\item Use exponential decay.
+	\end{itemize}
+	Variance updating:
+	\[
+	\sigma_t^2 = \lambda \sigma_{t-1}^2 + (1-\lambda) r_{t-1}^2
+	\]
+	
+	where:
+	\begin{itemize}
+		\item $0 < \lambda < 1$
+		\item $\lambda$ close to 1 → slow decay
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Example: EWMA Volatility Update}
+	
+	\textbf{Given:}
+	\begin{itemize}
+		\item Decay factor: $\lambda = 0.90$
+		\item Previous day's volatility: $\sigma_{t-1} = 1\% = 0.01$
+		\item Previous day's return: $r_{t-1} = 2\% = 0.02$
+	\end{itemize}
+	
+	\textbf{Step 1: Compute squared values}
+	\[
+	\sigma_{t-1}^2 = (0.01)^2 = 0.0001
+	\]
+	\[
+	r_{t-1}^2 = (0.02)^2 = 0.0004
+	\]
+	
+	\textbf{Step 2: Apply EWMA formula}
+	\[
+	\sigma_t^2 = \lambda \sigma_{t-1}^2 + (1-\lambda) r_{t-1}^2
+	\]
+	\[
+	\sigma_t^2 = 0.9 \times 0.0001 + 0.1 \times 0.0004
+	\]
+	\[
+	\sigma_t^2 = 0.00013
+	\]
+	
+	\textbf{Step 3: Compute new volatility}
+	\[
+	\sigma_t = \sqrt{0.00013} = 0.0114 = 1.14\% \text{ per day}
+	\]
+	
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Interpretation of EWMA}
+	EWMA captures:
+	\begin{itemize}
+		\item Volatility clustering
+		\item Persistence
+	\end{itemize}
+	
+	But:
+	
+	\begin{itemize}
+		\item No constant term
+		\item No mean reversion
+	\end{itemize}
+	
+	Variance follows a unit-root-type process.
+	
+	$\Rightarrow$ Long-run variance is undefined.
+\end{frame}
+
+%------------------------------------------------
+\subsection{ARCH Model}
+
+\begin{frame}{Connection Between EWMA and ARCH}
+	
+	\textbf{EWMA:}
+	\[
+	\sigma_t^2 = \lambda \sigma_{t-1}^2 + (1-\lambda) r_{t-1}^2
+	\]
+	
+	\medskip
+	
+	\textbf{Observation:} EWMA assigns exponentially decaying weights to past squared returns:
+	\[
+	\sigma_t^2 = (1-\lambda) r_{t-1}^2 + (1-\lambda)\lambda r_{t-2}^2 + (1-\lambda)\lambda^2 r_{t-3}^2 + \dots
+	\]
+	
+	\medskip
+	
+	\textbf{Finite-lag approximation:} Truncate after $q$ lags:
+	\[
+	\sigma_t^2 \approx \sum_{i=1}^{q} \alpha_i r_{t-i}^2, \quad \alpha_i = (1-\lambda)\lambda^{i-1}
+	\]
+	
+	\medskip
+	
+	\textbf{Interpretation:} Under this approximation, EWMA is equivalent to an \textbf{ARCH(q) model without a constant term} ($\omega = 0$):
+	\[
+	\sigma_t^2 = \underbrace{0}_{\omega} + \sum_{i=1}^q \underbrace{\alpha_i}_{\text{geometrically decaying}} r_{t-i}^2
+	\]
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{ARCH(q) Model}
+	Assume the following return process:
+	
+	\[
+	r_t = \sigma_t \epsilon_t
+	\]
+	
+	\[
+	\epsilon_t \sim iid(0,1).
+	\]
+	
+	Then the conditional variance can be modelled as
+	
+	\[
+	\sigma_t^2 = \omega + \sum_{i=1}^q \alpha_i r_{t-i}^2.
+	\]
+	
+	Constraints:
+	\[
+	\omega > 0, \quad \alpha_i \ge 0
+	\]
+	
+	Properties:
+	\begin{itemize}
+		\item Variance depends on past shocks.
+		\item Captures volatility clustering.
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Limitations of ARCH}
+	Problems:
+	\begin{itemize}
+		\item Requires large $q$ for persistence.
+		\item Poor parsimony.
+	\end{itemize}
+	
+	Empirically:
+	\begin{itemize}
+		\item Volatility is highly persistent.
+		\item ARCH(q) may require $q > 10$.
+	\end{itemize}
+	
+	$\Rightarrow$ Need more parsimonious structure.
+\end{frame}
+
+%------------------------------------------------
+\subsection{GARCH Model}
+
+\begin{frame}{From ARCH to GARCH}
+	Idea:
+	\begin{itemize}
+		\item Include lagged conditional variance.
+		\item Allow variance persistence directly.
+	\end{itemize}
+	\vspace{1cm}
+	
+	GARCH(p,q):
+	
+	\[
+	\sigma_t^2 =
+	\omega + \sum_{i=1}^q \alpha_i r_{t-i}^2
+	+ \underbrace{\sum_{j=1}^p \beta_j \sigma_{t-j}^2}_{\text{GARCH term}}
+	\]
+	
+	\textbf{Constraints for positivity:}
+	\[
+	\omega > 0, \quad \alpha_i \ge 0, \quad \beta_j \ge 0
+	\]
+\end{frame}
+
+\begin{frame}{GARCH(p,q) Stationarity Conditions}
+	\begin{itemize}
+		\item For GARCH(1,1):  
+		\[
+		\sigma_t^2 = \omega + \alpha r_{t-1}^2 + \beta \sigma_{t-1}^2
+		\]
+		\[
+		\alpha + \beta < 1 \quad \Rightarrow \quad E[\sigma_t^2] = \frac{\omega}{1-\alpha-\beta} < \infty
+		\]
+		\item For GARCH(p,q) with $p>1$: roots of the polynomial
+		\[
+		1 - \sum_{j=1}^{p} \beta_j z^j = 0
+		\]
+		must lie \textbf{outside the unit circle}.
+	\end{itemize}
+	
+	\medskip
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Positivity ensures variance is non-negative.
+		\item Stationarity ensures finite unconditional variance and covariance stability.
+	\end{itemize}	
+\end{frame}
+
+\begin{frame}{GARCH(1,1) Simulation}
+	\includegraphics[width=\textwidth]{images//GARCH11_process_simulation.pdf}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Long-Run Variance in GARCH}
+	Unconditional variance:
+	
+	\[
+	E[\sigma_t^2] = \frac{\omega}{1 - \alpha - \beta}
+	\]
+	
+	Interpretation:
+	\begin{itemize}
+		\item $\alpha$ → reaction to new shocks.
+		\item $\beta$ → persistence.
+		\item $\alpha + \beta$ → overall persistence.
+	\end{itemize}
+	
+	If $\alpha + \beta \approx 1$:
+	\begin{itemize}
+		\item Highly persistent volatility.
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Connection Between EWMA and GARCH(1,1)}
+	
+	\textbf{EWMA:}
+	\[
+	\sigma_t^2 = \lambda \, \sigma_{t-1}^2 + (1-\lambda) \, r_{t-1}^2
+	\]
+	
+	\medskip
+	
+	\textbf{GARCH(1,1) model:}
+	\[
+	\sigma_t^2 = \omega + \alpha \, r_{t-1}^2 + \beta \, \sigma_{t-1}^2
+	\]
+	
+	\medskip
+	
+	\textbf{Connection:}
+	\begin{itemize}
+		\item EWMA can be seen as a \textbf{special case of GARCH(1,1)} with:
+		\[
+		\omega = 0, \quad \alpha = 1 - \lambda, \quad \beta = \lambda, \quad \alpha + \beta = 1
+		\]
+		\item Interpretation:
+		\begin{itemize}
+			\item $\beta = \lambda$ → controls persistence of past volatility.
+			\item $\alpha = 1-\lambda$ → weights new shocks.
+			\item $\omega = 0$ → no long-run mean, unit-root-type variance.
+		\end{itemize}
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}{Summary of Volatility Models}
+	\begin{itemize}
+		\item Historical variance:
+		\begin{itemize}
+			\item Constant variance assumption.
+		\end{itemize}
+		\item EWMA:
+		\begin{itemize}
+			\item Exponential weighting.
+			\item No mean reversion.
+		\end{itemize}
+		\item ARCH:
+		\begin{itemize}
+			\item Variance driven by past shocks.
+		\end{itemize}
+		\item GARCH:
+		\begin{itemize}
+			\item Adds variance persistence.
+			\item Mean reversion.
+			\item Parsimony.
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Volatility Models on S\&P500 Data}
+	\includegraphics[width=\textwidth]{images//Vol_Models_Comparison.pdf}
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Implications for Risk Management}
+	\begin{itemize}
+		\item Volatility forecasting drives VaR.
+		\item EWMA used in RiskMetrics.
+		\item GARCH widely used in:
+		\begin{itemize}
+			\item Market risk
+			\item Stress testing
+			\item Scenario generation
+		\end{itemize}
+	\end{itemize}
+	\vspace{0.5cm}
+	Empirical finding:
+	
+	Volatility is predictable even if returns are not.
+\end{frame}
+
+
+\begin{frame}[fragile]{Specifying a GARCH(1,1) Model}
+	\footnotesize
+	\textbf{Step 1 \& 2: Data and Model Specification}
+	
+	\begin{verbatim}
+		# Load package
+		library(rugarch)
+		
+		# Load example return data
+		returns <- ...
+	\end{verbatim}
+	
+	\begin{verbatim}
+		# Specify GARCH(1,1) model
+		spec <- ugarchspec(variance.model = list(model = "sGARCH",
+		garchOrder = c(1,1)),
+		mean.model = list(armaOrder = c(0,0),include.mean = FALSE),
+		distribution.model = "norm"
+		)
+	\end{verbatim}
+	
+	\begin{itemize}
+		\item sGARCH = standard GARCH
+		\item (1,1) is the standard specification
+		\item Normal innovations assumed
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}[fragile]{Estimating the Model}
+	\textbf{Step 3: Model Estimation}
+	
+	\begin{verbatim}
+		fit <- ugarchfit(
+		spec = spec,
+		data = returns
+		)
+	\end{verbatim}
+	
+	\begin{itemize}
+		\item Parameters estimated via maximum likelihood
+		\item Output includes $\omega$, $\alpha_1$ and $\beta_1$
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}[fragile]{Extracting Conditional Volatility}
+	\textbf{Step 4: Estimated Volatility}
+	
+	\begin{verbatim}
+		sigma_t <- sigma(fit)
+	\end{verbatim}
+	
+	\begin{itemize}
+		\item $\sigma_t$ is the conditional standard deviation
+		\item Captures time-varying market risk
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}[fragile]{Standardized Residuals}
+	Recall:
+	\[
+	\varepsilon_t = \sigma_t z_t
+	\quad \Rightarrow \quad
+	z_t = \frac{\varepsilon_t}{\sigma_t}
+	\]
+	
+	\textbf{In R:}
+	\begin{verbatim}
+		z_t <- residuals(fit, standardize = TRUE)
+	\end{verbatim}
+	
+	\begin{itemize}
+		\item Should be i.i.d. with mean zero and unit variance
+		\item Used for diagnostic checking
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}[fragile]{Forecasting Volatility}
+	\textbf{Step 5: One-Step-Ahead Forecast}
+	
+	\begin{verbatim}
+		forecast <- ugarchforecast(
+		fit,
+		n.ahead = 1
+		)
+		
+		sigma_forecast <- sigma(forecast)
+	\end{verbatim}
+	
+	\begin{itemize}
+		\item $\sigma_{t+1}$ is the forecasted volatility
+		\item Based on information available at time $t$
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}[fragile]{Value-at-Risk Forecast}
+	\textbf{Step 6: VaR Calculation}
+	
+	Under conditional normality:
+	\[
+	VaR_{t+1}(\alpha) = \mu_{t+1} + z_{\alpha} \sigma_{t+1}
+	\]
+	
+	\medskip
+	For zero mean ($\mu=0$):
+	\begin{verbatim}
+		alpha <- 0.01
+		VaR_1d <- qnorm(alpha) * sigma_forecast
+		VaR_1d
+	\end{verbatim}
+	
+	\begin{itemize}
+		\item 1\% VaR corresponds to a 99\% confidence level
+		\item VaR is negative and time-varying
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Value-at-Risk Forecast}
+	\includegraphics[width=\textwidth]{images//GARCH_VaR99_Forecasting.pdf}
+	\vspace{0.3cm}
+	\small How often should the GARCH 99\% VaR threshold be crossed?
+\end{frame}
+
+
+\begin{frame}{Recap: Why GARCH?}
+	\begin{itemize}
+		\item Volatility adapts to market conditions
+		\item VaR increases automatically in crises
+		\item Reduces the danger of underestimation risk
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	\textbf{GARCH models allow variance to change over time}, whereas constant-volatility models fail during turbulent periods.
+\end{frame}
+
+\begin{frame}{Topic Selection}
+	
+	For Session 7 (20 May 2026), you can choose one of the following topics (or make a suggestion):
+	
+	\begin{itemize}
+		\item Copulas
+		\item Extreme Value Theory
+		\item Credit Risk and Derivatives
+		\item Monte Carlo Simulation
+	\end{itemize}
+	
+	A survey will be available on MS Teams.  
+	\textbf{Please vote by April 30, 2026.}
+	
+\end{frame}

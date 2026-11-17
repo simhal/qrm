@@ -1,0 +1,1229 @@
+
+\subsection{Risk and Randomness}
+
+%------------------------------------------------
+\begin{frame}{Uncertainty as the Starting Point}
+	\begin{itemize}
+		\item Financial institutions face \textbf{uncertainty} about future outcomes.
+		\item Uncertainty can arise from:
+		\begin{itemize}
+			\item market fluctuations
+			\item credit events
+			\item operational failures
+			\item macroeconomic shocks
+		\end{itemize}
+		\item To analyze uncertainty, QRM distinguishes between:
+		\[
+		\textbf{Randomness} \quad \text{and} \quad \textbf{Risk}
+		\]
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Randomness}
+	\begin{block}{Concept}
+		Randomness describes phenomena whose outcomes are
+		\textbf{not known in advance but governed by a probability law}.
+	\end{block}
+	
+	\begin{itemize}
+		\item Focus: \textbf{statistical variability}
+		\item No explicit notion of “good” or “bad” outcomes
+		\item Typical examples:
+		\begin{itemize}
+			\item fair coin flips
+			\item stochastic interest rate or price movements
+			\item volatility as a random variable
+		\end{itemize}
+		\item Mathematically modeled using random variables, distributions, stochastic processes
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Risk}
+	\begin{block}{Concept}
+		Risk refers to \textbf{uncertainty about future outcomes that have
+			potentially adverse financial consequences}.
+	\end{block}
+	
+	\begin{itemize}
+		\item Focus: \textbf{downside outcomes and losses}
+		\item Explicit link to an economic agent and its objectives
+		\item Requires:
+		\begin{itemize}
+			\item exposure
+			\item uncertainty
+			\item negative impact or loss
+		\end{itemize}
+		\item Expressed as loss random variables, e.g.
+		\[
+		L = \text{(future value)} - \text{(current value)}
+		\]
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Implications for Quantitative Risk Management}
+	\begin{itemize}
+		\item QRM models start with randomness (probability distributions)
+		\item Then translate randomness into \textbf{risk measures}, e.g.
+		\[
+		\text{Value-at-Risk (VaR)}, \quad \text{Expected Shortfall (ES)}
+		\]
+		\item Risk management concerns:
+		\begin{itemize}
+			\item identifying relevant loss variables
+			\item quantifying tail outcomes
+			\item capital allocation and regulation
+		\end{itemize}
+		\item Thus:
+		\[
+		\text{Randomness} \Rightarrow \text{Modeled Uncertainty} \Rightarrow \text{Risk Measurement}
+		\]
+	\end{itemize}
+\end{frame}
+
+\subsection{Historical Background of Risk Management}
+
+\begin{frame}{Historical Background}
+	Foundations (1950s--1980s):
+	\begin{itemize}
+		\item \textbf{Portfolio Theory} (Markowitz, 1952): risk–return tradeoff, variance as risk
+		\item \textbf{CAPM} and factor models: systematic vs. idiosyncratic risk
+		\item \textbf{Derivative pricing} and hedging (Black--Scholes, 1973)
+		\item Increased use of stochastic modeling in finance
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Historical Background}
+	Institutionalization of Risk Management:
+	\begin{itemize}
+		\item Market expansions led to growing exposure to financial risk
+		\item \textbf{1987 market crash} and \textbf{LTCM 1998} highlighted systemic fragility
+		\item Emergence of firm-wide risk control concepts
+		\item \textbf{Value-at-Risk (VaR)} becomes standard aggregate risk measure
+		\item J.P. Morgan's \textbf{RiskMetrics} popularizes quantitative practices
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Historical Background}
+	Regulation and Modern QRM:
+	\begin{itemize}
+		\item \textbf{Basel and Solvency frameworks}: capital adequacy frameworks, internal risk models, VaR-based market risk capital
+		\item \textbf{Global Financial Crisis (2007--2009)} revealed VaR weaknesses
+		\item Shift toward:
+		\begin{itemize}
+			\item tail-sensitive measures (Expected Shortfall)
+			\item stress testing and scenario analysis
+			\item integrated market, credit and operational risk management
+		\end{itemize}
+		\item Modern QRM: rigorous probabilistic modeling + economic interpretation
+	\end{itemize}
+\end{frame}
+
+\subsection{Categories of Financial Risk}
+
+\begin{frame}{Risks, Losses and Risk Factors}
+	We concentrate on the following sources of risk:
+	\begin{itemize}
+		\item \textbf{Market Risk}: Risk associated with fluctuations in value of traded assets.
+		\item \textbf{Credit Risk}: Risk associated with uncertainty that debtors will honour their financial obligations.
+		\item \textbf{Operational Risk}: Risk associated with possibility of human error, IT failure, dishonesty, natural disaster etc.
+	\end{itemize}
+	This is a non-exhaustive list; other sources such as liquidity risk are possible.
+\end{frame}
+
+\subsection{Risk Modeling}
+
+\begin{frame}{Recap: Kolmogorov Framework of Probability}
+	\textbf{Probability space}:
+	\[
+	(\Omega, \mathcal{F}, \mathbb{P})
+	\]
+	\begin{itemize}
+		\item $\Omega$: sample space (all possible outcomes)
+		\item $\mathcal{F}$: $\sigma$-algebra of events
+		\item $\mathbb{P}$: probability measure
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Recap: The Sample Space $\Omega$}
+	\begin{block}{Idea}
+		The sample space is the list of all possible outcomes.
+	\end{block}
+	
+	For a fair die:
+	\[
+	\Omega = \{1,2,3,4,5,6\}
+	\]
+	
+	Each number represents a possible result of the roll.
+	
+	\begin{itemize}
+		\item Nothing has probability yet.
+		\item We only describe what \textbf{can} happen.
+	\end{itemize}
+\end{frame}
+
+%-------------------------------
+\begin{frame}{Recap: $\sigma$-algebra of events $\mathcal{F}$}
+	\begin{block}{Idea}
+		An event is a set of outcomes we care about.
+	\end{block}
+	
+	Examples of events for the die:
+	\[
+	\{2\}, \quad \{1,3,5\}, \quad \{4,5,6\}, \quad \{1,2,3,4,5,6\}
+	\]
+	
+	\begin{itemize}
+		\item Event = “something we might ask the probability of”.
+		\item For example:
+		\[
+		\text{“rolling an even number”} = \{2,4,6\}
+		\]
+	\end{itemize}
+	
+	\bigskip
+	It contains every possible event, e.g.
+	\[ \mathcal{F} = \{\emptyset,\;
+		\{1\},\;
+		\{2,4,6\},\;
+		\{1,3,5\},\;
+		\{4,5,6\},\;
+		\Omega,\; \text{etc.}\}
+	\]
+		
+	\begin{block}{Idea}
+		The $\sigma$-algebra is the collection of all events to which
+		we can assign probabilities.
+	\end{block}
+\end{frame}
+
+%-------------------------------
+\begin{frame}{Recap: Probability Measure $\mathbb{P}$}
+	\begin{block}{Idea}
+		Probability tells us how likely each event is.
+	\end{block}
+	
+	For a fair die:
+	\[
+	\mathbb{P}(\{k\}) = \frac{1}{6} \quad \text{for } k=1,\dots,6
+	\]
+	
+	Example:
+	\[
+	\mathbb{P}(\{2,4,6\}) = 
+	\mathbb{P}(\text{even}) = 
+	\frac{3}{6} = \frac{1}{2}
+	\]
+	
+	\bigskip
+	\[
+	\boxed{
+		(\Omega,\mathcal{F},\mathbb{P}) 
+		= 
+		(\{1,\dots,6\}, \text{all possible events}, \text{probabilities})
+	}
+	\]
+	
+	This triple is called a \textbf{probability space}.
+\end{frame}
+
+\begin{frame}{Recap: Random Variables and Key Quantities}
+	\textbf{Random variable}: measurable mapping
+	\[
+	X:\Omega \to \mathbb{R}
+	\]
+	induces a distribution function
+	\[
+	F_X(x)=\mathbb{P}(X\le x)
+	\]
+	
+	\textbf{Expectation and Variance}
+	\[
+	\mathbb{E}[X]=\int x\,dF_X(x), 
+	\qquad
+	\mathrm{Var}(X)=\mathbb{E}[(X-\mathbb{E}[X])^2]
+	\]
+\end{frame}
+
+\begin{frame}{Modeling Financial Risks}
+	To model risk we use the language of probability theory. Risks are represented by random variables mapping unforeseen future states of the world into values representing profits and losses.
+	
+	\vspace{0.5em}
+	
+	The risks which interest us are aggregate risks. In general we consider a portfolio which might be:
+	
+	\begin{itemize}
+		\item collections of stocks and bonds,
+		\item books of derivatives,
+		\item collections of risky loans,
+		\item a financial institution’s total risky position.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Portfolio Values and Losses}
+	\begin{itemize}
+		\item Consider a \textbf{portfolio} and let $V_t$ denote its value at time $t$; assume this random variable is observable at time $t$.
+		\item We look at risk from the perspective of time t and we consider the time period [$t$; $t + 1$]. The value $V_{t+1}$ at the end of the time period is unknown to us.
+		\item The distribution of ($V_{t+1} - V_t$) is known as the \textbf{profit-and-loss} or
+		P\&L distribution. We denote the loss by $L_{t+1}$ = $-$($V_{t+1} - V_t$). By this convention, losses will be positive numbers and profits negative.
+		\item We refer to the distribution of $L_{t+1}$ as the \textbf{loss} distribution.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Introducing Risk Factors}
+	The Value $V_t$ of the portfolio/position will be modeled as a function	of time and a set of d underlying risk factors. We write
+
+	\begin{equation}\label{eq:value}
+		V_t = f(t, Z_t),
+	\end{equation}
+	
+	where $Z_t = (Z_{t,1},\ldots,Z_{t,d})'$ is the vector of \textbf{risk factors}. This representation of portfolio value is known as mapping. Examples of typical risk factors:
+	\begin{itemize}
+		\item (logarithmic) prices of financial assets,
+		\item yields,
+		\item (logarithmic) exchange rates.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Risk Factor Changes}
+	Define \textbf{risk factor changes} by
+	\[
+	X_t := Z_t - Z_{t-1}.
+	\]
+	
+	Typically, historical risk factor time series are available and it is of interest to relate the changes in these underlying risk factors to the changes in portfolio value.
+	
+	\vspace{0.5em}
+	
+	We have
+	\begin{equation}\label{eq:loss}
+		\begin{aligned}
+			L_{t+1}
+			&= -(V_{t+1} - V_t) \\
+			&= -\big(f(t+1, Z_{t+1}) - f(t,Z_t)\big) \\
+			&= -\big(f(t+1, Z_t + X_{t+1}) - f(t,Z_t)\big).
+		\end{aligned}
+	\end{equation}
+\end{frame}
+
+\begin{frame}{The Loss Operator}
+	Since the risk factor values $Z_t$ are known at time $t$ the loss $L_{t+1}$ is
+	determined by the risk factor changes $X_{t+1}$.
+	\vspace{0.5em}
+	Given realization $z_t$ of $Z_t$, define the \textbf{loss operator} at time $t$ as
+	\begin{equation}\label{eq:loss_operator}
+		l_{[t]}(x) := -\big(f(t+1, z_t + x) - f(t,z_t)\big).
+	\end{equation}
+	
+	so that
+	
+	\[
+	L_{t+1} = l_{[t]}(X_{t+1}).
+	\]
+	
+	From the perspective of time $t$ the loss distribution of $L_{t+1}$ is determined by the distribution of $X_{t+1}$.
+\end{frame}
+
+\begin{frame}{Portfolio of Stocks}
+	Consider a portfolio of $d$ stocks; let $\alpha_i$ denote the number of shares in stock $i$ at time $t$ and let $S_{t,i}$ denote price.
+	
+	\vspace{0.5em}
+	
+	\textbf{Risk factors}: We take logarithmic prices as risk factors  $Z_{t,i} = \log S_{t,i}, 1 \leq i \leq d $.
+	
+	\vspace{0.5em}
+	
+	\textbf{Risk factor changes}: $X_{t+1,i}=log S_{t+1,i}-log S_{t,i}$, which correspond to the so-called log-returns of the stock.
+	
+	\vspace{0.5em}
+	
+	Use the mapping from Equation \ref{eq:value}:
+	\begin{equation}\label{eq:log_value}
+		V_t = \sum_{i=1}^d \alpha_i S_{t,i} = \sum_{i=1}^d \alpha_i e^{Z_{t,i}}.
+	\end{equation}
+\end{frame}
+
+\begin{frame}{Example: Portfolio of Stocks - Prices}
+	\includegraphics[width=\textwidth]{Images//Stock_Portfolio_Price.pdf}
+\end{frame}
+
+\begin{frame}{Example: Portfolio of Stocks - Returns}
+	\includegraphics[width=\textwidth]{Images//Stock_Portfolio_Return.pdf}
+\end{frame}
+
+\begin{frame}{Example: Loss for Stock Portfolio}
+	The loss, following Equation \ref{eq:loss}, is then:
+
+	\begin{equation}\label{eq:log_loss}
+		\begin{aligned}
+			L_{t+1}
+			&= -\Big( \sum_{i=1}^d \alpha_i e^{Z_{t+1,i}}
+			- \sum_{i=1}^d \alpha_i e^{Z_{t,i}} \Big) \\
+			&= -V_t \sum_{i=1}^d \omega_{t,i}
+			\big(e^{X_{t+1,i}} - 1\big).
+		\end{aligned}
+	\end{equation}
+	where $\omega_{t,i} = \alpha_i S_{t,i}/V_t$ is the relative weight of stock $i$ at time $t$.
+
+	The loss operator, following Equation \ref{eq:loss_operator}, is then
+	\[
+	l_{[t]}(x) :=  -V_t \sum_{i=1}^d \omega_{t,i}(e^{x_i}-1),
+	\]
+	
+	Numeric Example: $l_{[t]}(x) = - (422(e^{x_1} - 1) + 404(e^{x_2}-1))$
+\end{frame}
+
+\subsection{Conditional vs Unconditional Loss}
+
+\begin{frame}{Conditional or Unconditional Loss Distribution?}
+	Which time-series properties does $(X_t)_{t \in \mathbb{N}}$, i.e. the series of risk factor changes, have?
+	
+	\begin{itemize}
+		\item If $X_t, X_{t-1},\dots$ are iid random vectors, the distinction becomes irrelevant. But, if we assume that they form a strictly stationary multivariate time series, i.e. they are identically distributed but potentially dependent over time, then we must differentiate between conditional and unconditional distribution.
+		\item \textbf{Conditional distribution:}
+		\[
+		\mathcal{L}\!\left( L_{t+1} \,\middle|\, X_t,X_{t-1},\dots \right)
+		\]
+		
+		\item \textbf{Unconditional distribution (stationarity):}
+		\[
+		\mathcal{L}(L_{t+1}) = \mathcal{L}(L_t),
+		\]
+		assuming that \((X_t)_{t \in \mathbb{Z}}\) is a stationary time series.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Conditional or Unconditional Loss Distribution?}	
+	\begin{itemize}
+		\item \textbf{Conditional}: E.g. when the time interval is short. For instance for predicting short-term volatility (i.e. due to volatility clustering). Generally most suitable approach to market risk.
+		\item \textbf{Unconditional}: E.g. used when the time interval is large. For instance typical in credit risk.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Linearization of Loss}
+	Recall Equation \ref{eq:loss} for the loss $L_{t+1}$ in time period $[t,t+1]$. If the mapping $f$ is differentiable we may use the following first order approximation for the loss
+	
+	\begin{equation}\label{eq:lin_loss}
+		L^{\Delta}_{t+1} = -\left(f_t(t,Z_t) + \sum_{i=1}^d f_{z_i}(t,Z_t) X_{t+1,i}\right).
+	\end{equation}
+	
+	\begin{itemize}
+		\item $f_{z_i}$ is the partial derivative of mapping with respect to risk factor $i$, $f_t$ is the partial derivative of mapping with respect to time
+		\item The term $f_t(t,Z_t)$ only appears when mapping explicitly features time (derivative portfolios) and is sometimes neglected.
+	\end{itemize}
+	
+\end{frame}
+
+
+\begin{frame}{Linearized Loss Operator}
+	Recall the loss operator from Equation \ref{eq:loss_operator}, which applies at time $t$. We can obviously also define a linearized loss operator
+	
+	\begin{equation}
+		\ell^{\Delta}_{[t]}(x) = -\left(f_t(t,z_t) + \sum_{i=1}^d f_{z_i}(t,z_t) x_{i}\right).
+	\end{equation}
+		
+	where notation is as in previous slide and $z_t$ is realization of $Z_t$.
+	
+	\vspace{0.5em}
+	
+	\begin{itemize}
+		\item Linearization is convenient because linear functions of the risk factor changes may be easier to handle analytically.
+		\item It is crucial to the variance-covariance method.
+		\item The quality of approximation is best if we are measuring risk over a short time horizon and if portfolio value is almost linear in risk factor changes.
+	\end{itemize}	
+\end{frame}
+
+
+\begin{frame}{Example: Stock Portfolio}
+	Here there is no explicit time dependence in the mapping of Equation \ref{eq:log_value}. The partial derivatives with respect to risk factors are
+	
+	\[
+	f_{z_i}(t,z_t) = \alpha_i e^{z_{t,i}}, \quad 1 \le i \le d,
+	\]
+	
+	and hence the linearized loss (Equation \ref{eq:lin_loss}) is
+	
+	\[
+	\begin{aligned}
+		L^\Delta_{t+1}
+		&= -\sum_{i=1}^d \alpha_i e^{Z_{t,i}} X_{t+1,i} \\
+		&= -V_t \sum_{i=1}^d \omega_{t,i} X_{t+1,i},
+	\end{aligned}
+	\]
+	
+	where $\omega_{t,i} = \alpha_i S_{t,i}/V_t$ is relative weight of stock $i$	at time $t$.
+	
+	This formula may be compared with Equation \ref{eq:log_loss}.
+	
+	\vspace{0.5em}
+	
+	Numeric Example: $\ell^\Delta_{[t]}(x) = -(422x_1 + 404x_2)$
+\end{frame}
+
+\begin{frame}{Example: European Call Option}
+	Consider portfolio consisting of one standard European call on a\\
+	non-dividend paying stock $S$ with maturity $T$ and exercise price $K$.\\[0.8em]
+	
+	The Black--Scholes value of this asset at time $t$ is $C^{BS}(t,S_t,r,\sigma)$ where
+	
+	\[
+	C^{BS}(t,S;r,\sigma)
+	= S\Phi(d_1) - K e^{-r(T-t)} \Phi(d_2),
+	\]
+	
+	$\Phi$ is standard normal df, $r$ represents risk-free interest rate, $\sigma$ the volatility of underlying stock, and where
+	
+	\[
+	d_1 =
+	\frac{\log(S/K) + (r + \sigma^2/2)(T-t)}
+	{\sigma\sqrt{T-t}},
+	\qquad
+	d_2 = d_1 - \sigma\sqrt{T-t}.
+	\]
+	
+	While in the BS model interest rates and volatilities are constant, in reality they tend to fluctuate over time; they should be added to our set of risk factors.
+\end{frame}
+
+\begin{frame}{Example: The Issue of Time Scale}
+	\raggedright
+	Rather than measuring time in units of the time horizon, it is more common when	derivatives are involved to measure time in years (as in the Black Scholes formula).\\[0.8em]
+	
+	If $\Delta$ is the length of the time horizon measured in years	(i.e.\ $\Delta = 1/260$ if time horizon is one day) then we have\\[0.6em]
+	
+	\[
+	V_t = f(t,Z_t) = C^{BS}(t\Delta, S_t, r_t, \sigma_t).
+	\]
+	
+	When linearizing we have to recall that\\[0.4em]
+	
+	\[
+	f_t(t,Z_t) = C^{BS,t}(t\Delta, S_t, r_t, \sigma_t)\,\Delta.
+	\]
+\end{frame}
+
+
+\begin{frame}{Example: Risk factor changes}
+	\raggedright
+	The risk factors:
+	\[
+	Z_t = (\log S_t, r_t, \sigma_t)'.
+	\]\\[0.2em]
+	
+	The risk factor changes:	
+	\[
+	X_t = (\log(S_t/S_{t-1}), r_t-r_{t-1}, \sigma_t-\sigma_{t-1})'.
+	\]\\[0.2em]
+	
+	The mapping (Equation \ref{eq:value})
+	\[
+	V_t = f(t,Z_t) = C^{BS}(t\Delta, S_t; r_t, \sigma_t).
+	\]\\[0.2em]
+	
+	The loss operator could be calculated from Equation \ref{eq:loss}. For derivative positions it is quite common to calculate linearized loss.
+	
+	The linearized loss Equation \ref{eq:lin_loss}\\[0.2em]
+	
+	\[
+	L^\Delta_{t+1}
+	= -\Big(
+	f_t(t,Z_t)
+	+ \sum_{i=1}^3 f_{z_i}(t,Z_t) X_{t+1,i}
+	\Big).
+	\]
+\end{frame}
+
+
+% ---------- Slide 24 ----------
+\begin{frame}{Example: The Greeks}
+	This results in \vspace{0.5em}
+	\[
+	L^\Delta_{t+1}
+	= -\Big(
+	C_{BS,t}\,\Delta
+	+ C_{BS,S}\,S_t X_{t+1,1}
+	+ C_{BS,r}\,X_{t+1,2}
+	+ C_{BS,\sigma}\,X_{t+1,3}
+	\Big)
+	\]\\[0.5em]
+	
+	in terms of the derivatives of the BS formula.
+	
+	\vspace{0.5em}
+	
+	\begin{itemize}
+		\item $C_{BS,S}$ is known as the delta of the option.
+		\item $C_{BS,\sigma}$ is the vega.
+		\item $C_{BS,r}$ is the rho.
+		\item $C_{BS,t}$ is the theta.
+	\end{itemize}	
+\end{frame}
+
+\subsection{Risk Measurement}
+
+\begin{frame}{Risk Measurement}
+	\raggedright
+	Risk measures are used for the following purposes:\\[0.6em]
+	
+	\begin{itemize}
+		\item \textbf{Determination of risk capital}. Risk measure gives amount of capital needed as a buffer against (unexpected) future losses to satisfy a regulator.
+		\item \textbf{Management tool}. Risk measures are used in internal limit systems.
+		\item \textbf{Insurance premia} can be viewed as measure of riskiness of insured claims.
+	\end{itemize}
+	
+	Risk measure gives amount of capital that needs to be added to a position with loss $L$, so that the position becomes acceptable to an (internal/external) regulator.
+\end{frame}
+
+% ---------- Slide 26 ----------
+\begin{frame}{Approaches to Risk Measurement}
+	\begin{itemize}
+		\item \textbf{Notional-amount approach}: Risk of a portfolio is defined as the (weighted) sum of the notional values, weighted by a factor, of the individual securities. E.g. standardized approach in Basel regulation.
+		\item \textbf{Scenario-based risk measures}: One considers a number of future scenarios and measures the maximum loss of the portfolio under these scenarios. E.g. used in stress-testing.
+		\item \textbf{Risk measures based on loss distributions}: Statistical quantities describing the loss distribution of the portfolio.
+	\end{itemize}
+\end{frame}
+
+% ---------- Slide 27 ----------
+\begin{frame}{Risk Measures Based on Loss Distributions}
+	
+	\begin{itemize}
+		\item Risk measures attempt to quantify the riskiness of a portfolio. The most popular risk measures like VaR describe the right tail of the loss distribution of $L_{t+1}$ (or the left tail of the P\&L).
+		\item To address this question we put aside the question of whether to look at conditional or unconditional loss distribution and assume that this has been decided.
+		\item Denote the distribution function of the loss $L := L_{t+1}$ by $F_L$ so that\\[0.4em]
+		
+		\[
+		\mathbb{P}(L \le x) = F_L(x).
+		\]
+	\end{itemize}
+\end{frame}
+
+\subsection{Value-at-Risk and Expected Shortfall}
+
+\begin{frame}{VaR and Expected Shortfall}
+	\begin{itemize}
+		\item Value-at-Risk is defined as
+		 \[
+		\mathrm{VaR}_\alpha
+		= q_\alpha(F_L)
+		= F_L^{\leftarrow}(\alpha),
+		\] or
+		\[ \mathrm{VaR}_\alpha(L) = \inf \{ x \in \mathbb{R} : F_L(x) \ge \alpha \} \]
+		i.e.\ the $\alpha$-quantile of $F_L$.
+		\item Expected shortfall is defined for continuous distributions as:
+		\[ \mathrm{ES}_\alpha(L) = \mathbb{E}[L \mid L > \mathrm{VaR}_\alpha]. \] \\
+		A more general definition (valid for discrete or jump distributions) is
+		\[ \mathrm{ES}_\alpha(L) = \frac{1}{1-\alpha} \int_{\alpha}^{1} \mathrm{VaR}_u(L) \, du \]
+		ES is the average loss when VaR is exceeded. $\mathrm{ES}_{\alpha}$ gives information about frequency and size of large losses.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\includegraphics[width=\textwidth]{Images//PnL_Distribution_VaR.pdf}
+\end{frame}
+
+\begin{frame}
+	\includegraphics[width=\textwidth]{Images//Loss_Distribution_VaR.pdf}
+\end{frame}
+
+
+\begin{frame}{VaR -- badly defined!}
+	\raggedright
+	%The VaR bible is the book by Philippe Jorion [Jorion, 2007].\\[0.8em]
+	
+	The following ``definition'' is very common:\\[0.6em]
+	
+	\vspace{1cm}
+	
+	\textit{VaR is the maximum expected loss of a portfolio over a given time horizon with a certain confidence level.}
+	
+	\vspace{1cm}
+	
+	\begin{itemize}
+		\item This definition is mathematically meaningless and potentially misleading. In no sense is VaR a maximum loss!
+		\item Losses can be higher, sometimes much higher, depending on the heaviness of the tail of the loss distribution.
+		\item That's why the choice of an underlying distribution is crucial.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Standard Statistical Methods for Market Risk}
+	\raggedright
+	\begin{itemize}
+		\item Variance--Covariance Method \vspace{0.5cm}
+		\item Historical Simulation Method \vspace{0.5cm}
+		\item Monte Carlo Simulation Method
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Variance--Covariance Method}
+	
+	Assumptions\\[0.6em]
+	
+	\begin{itemize}
+		\item We assume $X_{t+1}$ has a multivariate normal distribution (either unconditionally or conditionally).
+		\item We assume that the linearized loss in terms of risk factors is a sufficiently accurate approximation of the loss. We consider the problem of estimating the distribution of
+		\[
+		L^\Delta = \ell^\Delta_{[t]}(X_{t+1}).
+		\]
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Variance--Covariance Method}
+	\raggedright
+	Assume $X_{t+1} \sim N_d(\mu,\Sigma)$.Further, assume the linearized loss operator (\ref{eq:lin_loss}) has been determined and write this for convenience as\\[0.6em]
+	
+	\[
+	\ell^\Delta[t](x)
+	= -\Big(c + \sum_{i=1}^d w_i x_i\Big)
+	= -(c + w'x).
+	\]
+	\\[0.8em]
+	
+	The loss distribution is approximated by the distribution of\\[0.4em]
+	
+	\[
+	L^\Delta = \ell^\Delta_{[t]}(X_{t+1}).
+	\]
+	\\[0.8em]
+	
+	Now since $X_{t+1} \sim N_d(\mu,\Sigma) \Rightarrow w'X_{t+1} \sim
+	N(w'\mu,w'\Sigma w)$, we have\\[0.6em]
+	
+	\[
+	L^\Delta \sim N(-c-w'\mu,\,w'\Sigma w).
+	\]
+\end{frame}
+
+\begin{frame}{Implementing the Method}
+	
+	\begin{enumerate}
+		\item The constant terms $c$  (deterministic drift) and $w$ (e.g. portfolio weights) are calculated.\\[0.6em]
+		\item The mean vector $\mu$ and covariance matrix $\Sigma$ are estimated from data $X_{t-n+1},\ldots,X_t$ to give estimates $\hat{\mu}$ and $\hat{\Sigma}$.
+		\item Inference about the loss distribution is made using distribution 
+		\[
+		N(-c-w'\hat{\mu},\,w'\hat{\Sigma}w).
+		\]
+		\item Estimates of the risk measures $\mathrm{VaR}_\alpha$ and $\mathrm{ES}_\alpha$ are calculated from the estimated distribution of $L^\Delta$.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Estimating Risk Measures}
+	\begin{itemize}
+		\item Value-at-Risk. $\mathrm{VaR}_\alpha$ is estimated by\\[0.4em]
+		
+		\[
+		\widehat{\mathrm{VaR}}_\alpha
+		= -c-w'\hat{\mu}
+		+ \sqrt{w'\hat{\Sigma}w}\,\Phi^{-1}(\alpha).
+		\]
+		
+		\item Expected Shortfall. $\mathrm{ES}_\alpha$ is estimated by\\[0.4em]
+		
+		\[
+		\widehat{\mathrm{ES}}_\alpha
+		= -c-w'\hat{\mu}
+		+ \sqrt{w'\hat{\Sigma}w}\,
+		\frac{\phi(\Phi^{-1}(\alpha))}{1-\alpha}.
+		\]
+	\end{itemize}
+	
+	Remark. For a rv $Y\sim N(0,1)$ it can be shown that\\[0.4em]
+	
+	\[
+	\mathbb{E}(Y\mid Y>\Phi^{-1}(\alpha))
+	= \frac{\phi(\Phi^{-1}(\alpha))}{1-\alpha}.
+	\]
+	where $\phi$ is standard normal density and $\Phi$ the df.
+\end{frame}
+
+\begin{frame}{Pros and Cons}
+	\begin{itemize}
+		\item \textbf{Pros}. In contrast to the methods that follow, variance--covariance offers analytical solution with no simulation.
+		\item \textbf{Cons}. Linearization may be crude approximation. Assumption of	normality may seriously underestimate tail of loss distribution.
+		\item \textbf{Extensions}. Instead of assuming normal risk factors, the method could be adapted to multivariate Student $t$ or multivariate hyperbolic risk factors, without sacrificing tractibility. (Method works for all elliptical distributions.)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Historical Simulation Method}
+	\textbf{Idea}\\[0.6em]
+	
+	Instead of estimating the distribution of $L=\ell_{[t]}(X_{t+1})$ under some explicit parametric model for $X_{t+1}$, estimate distribution of the loss operator under empirical distribution of data $X_{t-n+1},\ldots,X_t$.\\[0.8em]
+	
+	\textbf{Method}\\[0.6em]
+	
+	\begin{enumerate}
+		\item Construct the historical simulation data
+		\[
+		\{\tilde{L}_s=\ell_{[t]}(X_s): s=t-n+1,\ldots,t\}.
+		\]
+		\item Make inference about loss distribution and risk measures using\\
+		$\tilde{L}_{t-n+1},\ldots,\tilde{L}_t$.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Historical Simulation Data}
+	\includegraphics[width=\textwidth]{Images//Stock_Portfolio_Loss.pdf}
+\end{frame}
+
+\begin{frame}{Inference about Loss Distribution}
+	
+	There are various possibilities in a simulation approach:\\[0.6em]
+	
+	\begin{itemize}
+		\item Use \textbf{empirical quantile} estimation to estimate VaR directly from the simulated data.
+		\item Fit a \textbf{parametric} univariate distribution to $\tilde{L}_{t-n+1},\ldots,\tilde{L}_t$ and calculate risk measures.	But which distribution, and will it model the tail?
+		\item Use techniques of \textbf{extreme value theory} to estimate the tail of the loss distribution and related risk measures.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Theoretical Justification}
+	\raggedright
+	If $X_{t-n+1},\ldots,X_t$ are iid or more generally stationary, convergence\\
+	of empirical distribution to true distribution is ensured by suitable\\
+	version of law of large numbers.\\[0.8em]
+	
+	\textbf{Pros and Cons} \\[0.6em]
+	
+	\begin{itemize}
+		\item \textbf{Pros}. Easy to implement. No statistical estimation of distribution of $X$ necessary.
+		\item \textbf{Cons}. It may be difficult to collect sufficient synchronized data for all risk factors. Historical data may not contain extreme scenarios.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{The Monte Carlo Method}	
+	\raggedright
+	\textbf{Idea} \\[0.6em]
+	
+	Estimate the distribution of $L=\ell_{[t]}(X_{t+1})$ under explicit parametric model for $X_{t+1}$.\\[0.8em]
+	
+	In contrast to variance--covariance approach, we do not necessarily make the problem analytically tractible by linearizing the loss and making assumption of normality of risk factors. Instead inference about $L$ is made using Monte Carlo methods involving simulation of new risk factor data.
+\end{frame}
+
+\begin{frame}{The Method}
+	\raggedright
+	\begin{enumerate}
+		\item Using historical risk factor data $X_{t-n+1},\ldots,X_t$, calibrate a suitable statistical model for risk factor changes and simulate $m$ new data $\tilde{X}^{(1)}_{t+1},\ldots,\tilde{X}^{(m)}_{t+1}$ from this model.
+		\item Construct Monte Carlo data 
+		\[
+		\{\tilde{L}_i=\ell[t](\tilde{X}^{(i)}_{t+1}), i=1,\ldots,m\}.
+		\]
+		\item Make inference about loss distribution and risk measures using the simulated data $\tilde{L}_1,\ldots,\tilde{L}_m$. We have similar possibilities as for historical simulation.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Pros and Cons}
+	\begin{itemize}
+		\item \textbf{Pros}. Very general. No restriction on distribution of $X_{t+1}$.
+		\item \textbf{Cons}. Can be very time consuming if loss operator is difficult to	evaluate, depending on portfolio size and complexity.
+	\end{itemize}
+	
+	Note that MC approach does not address the problem of determining the distribution of $X_{t+1}$.
+\end{frame}
+
+\begin{frame}[fragile]{An Example with Tesla--Microsoft Data (1)}
+	\footnotesize
+	\begin{verbatim}
+		# 0. Prepare data
+		> print(head(dta))
+		             TESLA   MSFT
+		2020-01-31 43.3713 170.23
+		2020-02-03 52.0000 174.38
+		2020-02-04 59.1373 180.12
+		# Compute log returns
+		X <- -(log(dta) - lag(log(dta)))[-1,]
+		# Portfolio: number of shares per stock
+		alpha  <- c(1, 2)
+		Sprice <- tail(dta, 1)  # last stock prices
+		# Portfolio weights in monetary units
+		weights <- t(as.numeric(alpha * Sprice))
+	\end{verbatim}	
+\end{frame}
+
+\begin{frame}[fragile]{An Example with Tesla--Microsoft Data (2)}
+	\footnotesize
+	\begin{verbatim}
+		# 1. Variance-Covariance (Parametric)
+		muhat    <- colMeans(X)   # log-return mean
+		Sigmahat <- var(X)        # log-return covariance
+		meanloss <- -sum(weights * muhat)
+		varloss  <- weights %*% Sigmahat %*% t(weights)
+		VaR99 <- meanloss + sqrt(varloss) * qnorm(0.99)
+		ES99  <- meanloss + sqrt(varloss) * dnorm(qnorm(0.99)) / 0.01
+		
+		# 2. Historical Simulation
+		loss.operator <- function(x, weights) {
+			-rowSums((exp(x) - 1) * matrix(weights, nrow = nrow(x), 
+			ncol = length(weights), byrow = TRUE))
+		}
+		hsdata   <- loss.operator(X, weights)
+		VaR99.hs <- quantile(hsdata, 0.99)
+		ES99.hs  <- mean(hsdata[hsdata > VaR99.hs])
+	\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{An Example with Tesla--Microsoft Data (3)}
+	\footnotesize
+	\begin{verbatim}
+		# 3a. Monte Carlo Simulation (Gaussian)
+		set.seed(123)
+		X.new    <- mvtnorm::rmvnorm(1e6, mean = muhat, sigma = Sigmahat)
+		mcdata   <- loss.operator(X.new, weights)
+		VaR99.mc <- quantile(mcdata, 0.99)
+		ES99.mc  <- mean(mcdata[mcdata > VaR99.mc])
+		
+		# 3b. Monte Carlo Simulation (t-distribution)
+		model    <- fit_mvt(X)  # estimates mean, covariance, nu
+		X.new    <- mvtnorm::rmvt(
+		n = 10000, 
+		df = model$nu, 
+		sigma = model$scatter, 
+		delta = model$mu, 
+		type = "shifted"
+		)
+		mcdatat  <- loss.operator(X.new, weights)		
+		VaR99.mct <- quantile(mcdatat, 0.99)
+		ES99.mct  <- mean(mcdatat[mcdatat > VaR99.mct])
+	\end{verbatim}
+\end{frame}
+
+\begin{frame}
+	\includegraphics[width=\textwidth]{Images//Histogram_VaR.pdf}
+\end{frame}
+
+\begin{frame}{Practice Problem: Risk Measurement}
+	Suppose you own a portfolio consisting of three shares of stock~A with current value $S_t^A = 300$	and two shares of stock~B with current value $S_t^B = 100$ per share (both in EUR). The monthly log-returns of the stocks (in \%) over the last four months are given in the following table:
+	
+	\vspace{0.3cm}
+	\textbf{Historical Monthly Log-returns (\%):}
+	\begin{center}
+		\begin{tabular}{|c|cccc|}
+			\hline
+			Lag $k$ & 3 & 2 & 1 & 0 \\ \hline
+			Stock A & $4.0$ & $-2.0$ & $0.0$ & $-7.0$ \\
+			Stock B & $-3.0$ & $-5.0$ & $1.5$ & $1.0$ \\ \hline
+		\end{tabular}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Practice Problem: Risk Measurement}
+	\textbf{Task}:
+	\begin{itemize}
+		\item Express the loss $L_{t+1}$ of the portfolio over the next month as a function of the risk factor changes $X_{t+1}^A$ and $X_{t+1}^B$ given by
+		\[
+		X_{t+1}^A = \log(S_{t+1}^A) - \log(S_t^A), \qquad
+		X_{t+1}^B = \log(S_{t+1}^B) - \log(S_t^B).
+		\]
+		
+		\item Express the linearized loss $L_{t+1}^{\Delta}$ of the portfolio as a function of $X_{t+1}^A$ and $X_{t+1}^B$.
+		
+		\item Use historical simulation of the linearized loss \(L_{t+1}^{\Delta}\) to estimate
+		\[
+		\mathrm{VaR}_{0.7}(L_{t+1}^{\Delta}), \quad
+		\mathrm{ES}_{0.7}(L_{t+1}^{\Delta}).
+		%\mathrm{AVaR}_{0.6}(L_{t+1}^{\Delta}).
+		\]
+	\end{itemize}
+\end{frame}
+
+% --- SLIDE 2: LINEARIZATION ---
+\begin{frame}{Practice Problem: Risk Measurement}
+	\begin{itemize}
+		\item $L_{t+1}$ of the portfolio over the next month:
+		\begin{align*}
+			L_{t+1}
+			&= -(V_{t+1} - V_t) \\
+			&= -V_t \left[
+			\frac{9}{11} \left( e^{X_{t+1}^A} - 1 \right)
+			+ \frac{2}{11} \left( e^{X_{t+1}^B} - 1 \right)
+			\right] \\
+			&= -1100 \left[
+			\frac{9}{11} \left( e^{X_{t+1}^A} - 1 \right)
+			+ \frac{2}{11} \left( e^{X_{t+1}^B} - 1 \right)
+			\right].
+		\end{align*}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Practice Problem: Risk Measurement}
+	\begin{itemize}
+		\item
+		The linearized loss is given by
+		\[
+		L_{t+1}^{\Delta}
+		= -1100 \left( \frac{9}{11} X_{t+1}^A + \frac{2}{11} X_{t+1}^B \right) = -(900 X_{t+1}^A + 200 X_{t+1}^B).
+		\]
+		
+		\item
+		The historically simulated losses are
+		\[
+		-30,\,28,\,-3,\,61.
+		\]
+		
+		For $\mathrm{VaR}_{0.7}(L_{t+1}^{\Delta})$, we select the
+		$\lceil 0.7 \times 4 \rceil = 3$rd smallest observation, which is
+		\[
+		\mathrm{VaR}_{0.7}(L_{t+1}^{\Delta}) = 28.
+		\]
+		
+		For $\mathrm{ES}_{0.7}(L_{t+1}^{\Delta})$, we average all losses exceeding or equal to the VaR:
+		\[
+		\mathrm{ES}_{0.7}(L_{t+1}^{\Delta})
+		= \frac{28 + 61}{2} = 44.5.
+		\]
+	\end{itemize}
+\end{frame}
+
+\subsection{Coherent and Convex Risk-Measures}
+
+\begin{frame}{Coherent Risk Measures}
+	A risk measure $\rho$ is \textbf{coherent} if it satisfies:
+	
+	\begin{enumerate}
+		\item \textbf{Monotonicity:} $L_1 \le L_2 \Rightarrow \rho(L_1) \le \rho(L_2)$
+		\item \textbf{Translation invariance:} $\rho(L + c) = \rho(L) + c$, $c\in\mathbb{R}$
+		\item \textbf{Positive homogeneity:} $\rho(\lambda L) = \lambda \rho(L)$, $\lambda \ge 0$
+		\item \textbf{Subadditivity:} $\rho(L_1 + L_2) \le \rho(L_1) + \rho(L_2)$
+	\end{enumerate}
+	
+	\textbf{Intuition:}
+	\begin{itemize}
+		\item Monotonicity: worse losses have higher risk
+		\item Translation invariance: adding a fixed loss increases risk by the same amount. E.g. adding cash (=negative loss) reduces risk
+		\item Homogeneity: scaled losses scales risk proportionally
+		\item Subadditivity: diversification cannot increase risk
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Convex Risk Measures}
+	A risk measure is \textbf{convex} if it satisfies:
+	
+	\begin{enumerate}
+		\item Monotonicity
+		\item Translation invariance
+		\item \textbf{Convexity:} $\rho(\lambda L_1 + (1-\lambda)L_2) \le \lambda \rho(L_1) + (1-\lambda)\rho(L_2)$, $\lambda\in[0,1]$
+	\end{enumerate}
+	
+	\begin{itemize}
+		\item Every coherent risk measure is convex, but the converse is not true
+		\item Convexity encourages diversification
+		\item Subadditivity is implied by convexity if the measure is also positively homogeneous
+	\end{itemize}
+	
+	\textbf{Difference to coherent risk measure:} Homogeneity is not required. Convex risk measures are useful for portfolios with non-linear payoffs or illiquidity.
+\end{frame}
+
+
+\begin{frame}{Examples of Risk Measures}
+	\begin{itemize}
+		\item \textbf{Value-at-Risk (VaR)} at level $\alpha$:
+		\[
+		\mathrm{VaR}_\alpha(L)
+		= \inf \{ l \in \mathbb{R} : \mathbb{P}(L \le l) \ge \alpha \}
+		\]
+		\begin{itemize}
+			\item VaR is \textbf{not subadditive}, hence generally \textbf{not coherent}.
+		\end{itemize}
+		
+		\item \textbf{Expected Shortfall (ES)} / Conditional VaR:
+		\[
+		\mathrm{ES}_\alpha(L)
+		= \mathbb{E}[L \mid L \ge \mathrm{VaR}_\alpha(L)]
+		\]
+		\begin{itemize}
+			\item ES is \textbf{coherent} (hence \textbf{convex}).
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{VaR is Not Coherent: Counterexample}
+	\footnotesize
+	\textbf{Setup.}
+	Let $L_1, L_2$ be independent loss random variables with
+	\[
+	L_i =
+	\begin{cases}
+		1, & \text{with probability } 0.05,\\
+		0, & \text{with probability } 0.95,
+	\end{cases}
+	\qquad i=1,2,
+	\]
+	and choose $\alpha = 0.95$.
+	
+	\vspace{0.2em}
+	
+	\textbf{Individual VaR.}
+	\[
+	\mathbb{P}(L_i = 0) = 0.95
+	\quad \Rightarrow \quad
+	\mathrm{VaR}_{0.95}(L_i) = 0.
+	\]
+	
+	\vspace{0.2em}
+	
+	\textbf{Sum of losses.}
+	The sum $L_1 + L_2$ takes values
+	
+	\[
+	L_1 + L_2 =
+	\begin{cases}
+		0, & \text{with probability } 0.9025,\\
+		1, & \text{with probability } 0.095,\\
+		2, & \text{with probability } 0.0025.
+	\end{cases}
+	\]
+	
+	Thus,
+	\[
+	\mathbb{P}(L_1 + L_2 \le 0) = 0.9025 < 0.95,
+	\qquad
+	\mathbb{P}(L_1 + L_2 \le 1) = 0.9975 \ge 0.95,
+	\]
+	so
+	\[
+	\mathrm{VaR}_{0.95}(L_1 + L_2) = 1.
+	\]
+	
+	\vspace{0.5em}
+	
+	\textbf{Violation of subadditivity.}
+	\[
+	\mathrm{VaR}_{0.95}(L_1 + L_2)
+	= 1
+	>
+	0 + 0
+	=
+	\mathrm{VaR}_{0.95}(L_1) + \mathrm{VaR}_{0.95}(L_2).
+	\]
+	
+\end{frame}
+
+\begin{frame}{Convex But Not Coherent: The Entropic Risk Measure}
+	\footnotesize
+	Assume a loss $L \sim N(\mu, \sigma^2)$. The Entropic Risk Measure with risk aversion $\gamma > 0$ is:
+	\[ \rho_\gamma(L) = \mu + \frac{\gamma}{2}\sigma^2 \]
+	
+	Consider a scaled loss $L' = \lambda L$ for some factor $\lambda > 1$. The new parameters are:
+	\begin{itemize}
+		\item Mean: $\mathbb{E}[\lambda L] = \lambda \mu$
+		\item Variance: $\mathrm{Var}(\lambda L) = \lambda^2 \sigma^2$
+	\end{itemize}
+	
+	Substituting these into the Normal-Entropic formula:
+	\[ \rho_\gamma(\lambda L) = \lambda \mu + \frac{\gamma}{2}(\lambda^2 \sigma^2) \]
+	
+	Recall that Positive Homogeneity requires $\rho(\lambda L) = \lambda \rho(L)$. However:
+	\[ \lambda \rho_\gamma(L) = \lambda \mu + \frac{\gamma}{2}(\lambda \sigma^2) \]
+	
+	Comparing the two terms:
+	\[ \rho_\gamma(\lambda L) - \lambda \rho_\gamma(L) = \frac{\gamma \sigma^2}{2}(\lambda^2 - \lambda) > 0 \quad \text{for } \lambda > 1 \]
+	
+	The risk grows quadratically with $\lambda$. This extra term represents the \textbf{concentration penalty}, making it a convex but non-coherent measure.
+\end{frame}
+
+\begin{frame}{Practice Problem: Risk Measures}
+	Suppose the loss random variable $L$ has a distribution function $F$ given by:
+	\begin{equation*}
+		F(x) =
+		\begin{cases}
+			0, & x < 1, \\[0.5em]
+			1 - \frac{1}{x}, & 1 \le x < 2, \\[1em]
+			1 - \frac{1}{x^2}, & x \ge 2.
+		\end{cases}
+	\end{equation*}
+	
+	\begin{enumerate}
+		\item Plot the graph of the distribution function $F$.
+		\item Compute $\mathrm{VaR}_{\alpha}(L)$ for $\alpha = 0.60$ and $\alpha = 0.80$.
+		\item Compute $\mathrm{ES}_{0.60}(L)$.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Solution: Part 1 \& 2}
+	\textbf{1. Analysis of $F(x)$:}
+	\begin{itemize}
+		\item At $x=1$, $F(1) = 1 - 1 = 0$.
+		\item As $x \to 2^-$, $F(x) \to 1 - 1/2 = 0.5$.
+		\item At $x=2$, $F(2) = 1 - 1/4 = 0.75$.
+		\item \textit{Note:} There is a jump of $0.25$ at $x=2$.
+	\end{itemize}
+	
+	\textbf{2. Value-at-Risk:}
+	\begin{itemize}
+		\item For $\alpha = 0.60$: Since $0.5 < 0.6 < 0.75$, the $\mathrm{VaR}$ is exactly at the jump point. \\
+		$\mathrm{VaR}_{0.60}(L) = 2$.
+		\item For $\alpha = 0.80$: This falls in the $x \ge 2$ range. \\
+		$1 - \frac{1}{x^2} = 0.8 \implies \frac{1}{x^2} = 0.2 \implies x = \sqrt{5} \approx 2.236$. \\
+		$\mathrm{VaR}_{0.80}(L) = \sqrt{5}$.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Solution: Part 3 (Expected Shortfall at $\alpha=0.6$)}
+	The Expected Shortfall is defined as:
+	$\mathrm{ES}_{0.6}(L) = \frac{1}{1-0.6} \int_{0.6}^{1} \mathrm{VaR}_u(L) \, du = 2.5 \int_{0.6}^{1} \mathrm{VaR}_u(L) \, du$
+	
+	\vspace{0.5em}
+	Since the distribution has a jump at $x=2$ where $F(2^-)=0.5$ and $F(2)=0.75$, we split the integral at $u=0.75$:
+	\begin{itemize}
+		\item For $u \in [0.6, 0.75]$, $\mathrm{VaR}_u = 2$.
+		\item For $u \in (0.75, 1]$, $\mathrm{VaR}_u = (1-u)^{-1/2}$.
+	\end{itemize}
+	
+	\begin{align*}
+		\mathrm{ES}_{0.6}(L) &= 2.5 \left( \int_{0.6}^{0.75} 2 \, du + \int_{0.75}^{1} (1-u)^{-1/2} \, du \right) \\
+		&= 2.5 \left( [2u]_{0.6}^{0.75} + [-2\sqrt{1-u}]_{0.75}^{1} \right) \\
+		&= 2.5 \left( (1.5 - 1.2) + (0 - (-2\sqrt{0.25})) \right) \\
+		&= 2.5 \left( 0.3 + 1 \right) = 2.5(1.3) = 3.25
+	\end{align*}
+\end{frame}
+
+\subsection{Correlation vs. Dependence}
+
+\begin{frame}{Correlation vs. Dependence}
+	\textbf{Correlation}
+	\begin{itemize}
+		\item Measures the \textbf{linear relationship} between two variables.
+		\item Pearson correlation coefficient \( \rho \) ranges from \(-1\) to \(1\):
+		\[
+		\rho = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y}
+		\]
+		\item Interpretation:
+		\begin{itemize}
+			\item \( \rho = 1 \): perfect positive linear relationship
+			\item \( \rho = -1 \): perfect negative linear relationship
+			\item \( \rho = 0 \): no \emph{linear} relationship (nonlinear relationship may exist)
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Correlation vs. Dependence}
+	\textbf{Dependence}
+	\begin{itemize}
+		\item A \textbf{broader concept}: Two variables are dependent if knowing one gives information about the other.
+		\item Includes \textbf{linear, nonlinear, monotone, or complex relationships}.
+		\item Mathematically:
+		\begin{align*}
+			X \text{ and } Y \text{ independent} 
+			&\iff P(X \in A, Y \in B) \\
+			&= P(X \in A) \cdot P(Y \in B), \quad \forall A, B
+		\end{align*}
+		\item If not independent $\to$ dependent.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Example: Zero Correlation but Dependence}
+	\begin{itemize}
+		\item Let \(X \sim \text{Uniform}(-1,1)\), and \(Y = X^2\)
+		\item Clearly, \(Y\) \textbf{depends on} \(X\)
+		\item But Pearson correlation:
+		\[
+		\text{Corr}(X,Y) = 0
+		\]
+		\item Reason: relationship is \textbf{nonlinear}.
+	\end{itemize}
+\end{frame}
+

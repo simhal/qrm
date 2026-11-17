@@ -1,0 +1,621 @@
+
+	
+	%-------------------------------
+	\subsection{Introduction to Mathematical Finance}
+	\begin{frame}{What Is Mathematical Finance?}
+		Mathematical finance focuses on the modeling and valuation of financial instruments using rigorous mathematics.\\[1em]
+		
+		Key Principles:
+		\begin{itemize}
+			\item Price uncertainty and risk
+			\item Trading strategies and replication
+			\item Absence of arbitrage
+			\item Pricing derivatives consistently
+		\end{itemize}
+
+	\end{frame}
+	
+	%-------------------------------
+	\subsection{No Arbitrage}
+	\begin{frame}{No Arbitrage: What Does It Mean?}
+		\textbf{Arbitrage Opportunity:}\\
+		A trading strategy that:
+		\begin{itemize}
+			\item Requires zero net investment at time 0
+			\item Has no risk of loss
+			\item Has a strictly positive probability of profit
+		\end{itemize}
+		
+		\begin{block}{No Arbitrage Principle}
+			If such opportunities existed, markets would allow “free money” indefinitely — contradiction with efficient markets.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Market Setup}
+		Consider a one-period market with two possible states at time $t=1$:
+		\begin{itemize}
+			\item $\omega_1$: Up state
+			\item $\omega_2$: Down state
+		\end{itemize}
+		
+		There are \textbf{three traded assets}, each with known payoffs at $t=1$ and prices at $t=0$.
+		
+		\vfill
+		We investigate whether arbitrage opportunities exist.
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Payoff Matrix (Box of Assets)}
+		\[
+		\begin{array}{c|cc|c}
+			\textbf{Asset} & \omega_1 & \omega_2 & \textbf{Price } (t=0) \\ \hline
+			A_1 & 1 & 1 & 0.95 \\
+			A_2 & 2 & 0 & 1.10 \\
+			A_3 & 1 & 0 & 0.60
+		\end{array}
+		\]
+		
+		\begin{itemize}
+			\item $A_1$: Risk-free asset
+			\item $A_2, A_3$: State-contingent claims
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Key Observation}
+		Compare the payoffs of $A_2$ and $A_3$:
+		\[
+		A_2 = 2 \times A_3
+		\]
+		
+		\begin{itemize}
+			\item Same payoff structure
+			\item Should have the same price by the \textbf{Law of One Price}
+		\end{itemize}
+		
+		\vfill
+		Check prices:
+		\[
+		\text{Price}(A_2) = 1.10, \quad 2 \times \text{Price}(A_3) = 1.20
+		\]
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Constructing an Arbitrage Strategy}
+		Define the trading strategy:
+		\begin{itemize}
+			\item Buy 1 unit of $A_2$
+			\item Short 2 units of $A_3$
+		\end{itemize}
+		
+		\textbf{Initial cash flow:}
+		\[
+		-1.10 + 2 \times 0.60 = +0.10
+		\]
+		
+		\vfill
+		Positive cash inflow at time 0.
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Payoffs of the Strategy}
+		\[
+		\begin{array}{c|ccc}
+			\textbf{State} & A_2 & -2A_3 & \textbf{Total} \\ \hline
+			\omega_1 & 2 & -2 & 0 \\
+			\omega_2 & 0 & 0 & 0
+		\end{array}
+		\]
+		
+		\begin{itemize}
+			\item Zero payoff in all states
+			\item Positive payoff at time 0
+		\end{itemize}
+		
+		\vfill
+		\textbf{Conclusion: Arbitrage opportunity exists.}
+		
+		Question:
+		\begin{itemize}
+			\item What would happen if one asset ($A1$, $A2$ or $A3$) was removed? Would the market still be arbitrage-free?
+		\end{itemize}
+	\end{frame}
+	
+	
+		
+	%------------------------------------------------
+	\begin{frame}{Eliminating Arbitrage: New Prices}
+		Now suppose prices change to:
+		
+		\[
+		\begin{array}{c|cc|c}
+			\textbf{Asset} & \omega_1 & \omega_2 & \textbf{Price } (t=0) \\ \hline
+			A_1 & 1 & 1 & 0.95 \\
+			A_2 & 2 & 0 & 1.20 \\
+			A_3 & 1 & 0 & 0.60
+		\end{array}
+		\]
+		
+		\[
+		\text{Price}(A_2) = 2 \times \text{Price}(A_3)
+		\]
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{State Prices and No Arbitrage}
+		Let $(q_1,q_2)$ be state prices.
+		\vspace{0.5cm}
+		From $A_3$:
+		\[
+		q_1 = 0.60
+		\]
+		
+		From $A_1$:
+		\[
+		q_1 + q_2 = 0.95 \Rightarrow q_2 = 0.35
+		\]
+		
+		\begin{itemize}
+			\item Both state prices exist: $q_1 > 0$, $q_2 > 0$
+			\item Prices are consistent
+		\end{itemize}
+		
+		A \textbf{state-price security} that pays 1 unit in a specific future state and 0 in all others is also called \textbf{Arrow-Debreu Security}. In a complete market, any payoff can be expressed as a linear combination of these securities.
+	\end{frame}
+	
+	\begin{frame}{Risk-Neutral Probabilities}
+		
+		Let the risk-free asset grow at rate $R_f = (1+r)$.
+		
+		Define:
+		
+		\[
+		Q_k = \frac{q_k}{\sum_{j} q_j}
+		\]
+		
+		Then \[ Q = (Q_1,\dots,Q_k) \] is a probability distribution and
+		
+		\[
+		S_0 = \frac{1}{R_f} \mathbb{E}^Q[X].
+		\]
+		
+		\vfill
+		
+		\begin{block}{Implication}
+			No arbitrage implies existence of a risk-neutral measure.
+		\end{block}
+		
+	\end{frame}
+	
+	\begin{frame}{Complete Markets}
+		
+		So far:
+		\begin{itemize}
+			\item We ruled out arbitrage
+			\item Prices are consistent, i.e. they do not contradict each other in a way that creates an arbitrage opportunity.
+		\end{itemize}
+		
+		\vfill
+		
+		\begin{block}{Question}
+			Can we replicate \emph{any} payoff using traded assets?
+		\end{block}
+		
+		\vfill
+		
+		\begin{itemize}
+			\item If yes $\Rightarrow$ complete market
+			\item If not $\Rightarrow$ incomplete market
+		\end{itemize}
+		
+	\end{frame}
+	
+	
+	\begin{frame}{Complete Markets}
+		
+		Consider the setup:
+		
+		\[
+		\begin{array}{c|cc|c}
+			\textbf{Asset} & \omega_1 & \omega_2 & \textbf{Price } (t=0) \\ \hline
+			A_1 & 2 & 0 & 1.20 \\
+			A_2 & 1 & 0 & 0.60
+		\end{array}
+		\]
+		
+		\vfill
+		
+		Observation:
+		\[
+		A_1 = 2 \cdot A_2
+		\]
+		
+		\vfill
+		
+		\begin{block}{Implication}
+			Assets do not span entire payoff space. No combination of assets generates payoff only in $\omega_2$, i.e. \[
+			X = (0,1)
+			\] is not replicable $\rightarrow$ incomplete market! We get state price vectors: $q_1=0.6$ and $q_2 \in (0,\infty)$. Thus, $q_2$ is not unique.
+		\end{block}
+	\end{frame}
+	
+	
+	\begin{frame}{Complete Markets}
+		\begin{block}{Definition}
+			A market is \textbf{complete} if every contingent claim $X$ 
+			can be replicated by a self-financing trading strategy.
+		\end{block}
+		
+		\begin{itemize}
+			\item If markets are complete:
+			\begin{itemize}
+				\item Every payoff can be replicated
+				\item Prices are uniquely determined
+			\end{itemize}
+			
+			\item If markets are incomplete:
+			\begin{itemize}
+				\item Some payoffs cannot be replicated
+				\item Multiple no-arbitrage prices exist
+			\end{itemize}
+		\end{itemize}
+	\begin{block}{Implication}
+		\begin{itemize}
+			\item No-arbitrage $\Rightarrow$ existence of a risk-neutral measure $Q$
+			\item Completeness $\Rightarrow$ \textbf{uniqueness} of $Q$
+		\end{itemize}
+	\end{block}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{No Arbitrage - Conclusion}
+		\begin{itemize}
+			\item Arbitrage arises from pricing inconsistencies
+			\item Redundant assets serve as diagnostic tools
+			\item Absence of arbitrage implies existence of state prices
+		\end{itemize}
+		
+		\vfill
+		
+		\textbf{Question:}
+		
+		Is this just a feature of this example, or a general principle?
+	\end{frame}
+	
+	\subsection{Fundamental Theorem of Asset Pricing}
+	
+	\begin{frame}{From Example to General Principle}
+		
+		In our two-state example:
+		
+		\begin{itemize}
+			\item When arbitrage existed → no state prices exist
+			\item When arbitrage was eliminated → positive state prices exist
+		\end{itemize}
+		
+		\vfill
+		
+		This is not a coincidence.
+		
+		\vfill
+		
+		\begin{block}{Fundamental Question}
+			Is the existence of state prices \emph{equivalent} to no arbitrage?
+		\end{block}
+		
+	\end{frame}
+	
+	\begin{frame}{First Fundamental Theorem of Asset Pricing}
+		
+		\textbf{Theorem (FTAP I):}
+		
+		In a one-period finite-state market:
+		
+		\[
+		\text{No Arbitrage}
+		\quad \Longleftrightarrow \quad
+		\exists\, q > 0 \text{ such that } S_0 = X^\top q
+		\]
+		
+		where:
+		
+		\begin{itemize}
+			\item $X$ = payoff matrix
+			\item $q$ = vector of state prices
+		\end{itemize}
+		
+	\end{frame}
+	
+	\begin{frame}{Economic Interpretation}
+		
+		If no arbitrage holds:
+		
+		\begin{itemize}
+			\item Prices must be linear in payoffs
+			\item There exists a pricing functional
+			\item Every asset price equals discounted state-weighted payoff
+		\end{itemize}
+		
+		\vfill
+		
+		\[
+		S_0 = \sum_{k=1}^K q_k X_k
+		\]
+		
+		\vfill
+		
+		No-arbitrage $\Rightarrow$ linear pricing rule.
+		
+	\end{frame}
+	
+	\begin{frame}{Second Fundamental Theorem of Asset Pricing}
+		
+		\textbf{Theorem (FTAP II):}
+		
+		In a one-period finite-state market:
+		
+		\[
+		\text{Market is Complete}
+		\quad \Longleftrightarrow \quad
+		\exists!\, q > 0 \text{ such that } S_0 = X^\top q
+		\]
+		
+		where:
+		
+		\begin{itemize}
+			\item $X$ = payoff matrix
+			\item $q$ = vector of state prices
+		\end{itemize}
+		
+		\vfill
+		
+		\textbf{Key difference to FTAP I:} uniqueness of $q$.
+		
+	\end{frame}
+	
+	
+	\begin{frame}{Economic Interpretation}
+		
+		If the market is complete:
+		
+		\begin{itemize}
+			\item Every contingent claim can be replicated
+			\item Prices are uniquely determined
+			\item There is a unique pricing functional
+		\end{itemize}
+		
+		\vfill
+		
+		\[
+		S_0 = \sum_{k=1}^K q_k X_k
+		\]
+		
+		\vfill
+		
+		Market completeness $\Rightarrow$ \textbf{unique} linear pricing rule.
+		
+	\end{frame}
+	
+	
+	\begin{frame}{Implications}
+		
+		\begin{itemize}
+			\item No-arbitrage $\Rightarrow$ existence of at least one $q$
+			\item Completeness $\Rightarrow$ uniqueness of $q$
+			\item Incomplete markets:
+			\begin{itemize}
+				\item Multiple state price vectors exist
+				\item Some payoffs cannot be replicated
+				\item Pricing is not unique
+			\end{itemize}
+		\end{itemize}
+		
+		\vfill
+		
+		\textbf{Conclusion:}
+		
+		\[
+		\text{Completeness} = \text{No-arbitrage} + \text{Unique pricing}
+		\]
+		
+	\end{frame}
+	
+	\begin{frame}{Static vs Dynamic Markets}
+		
+		So far:
+		\begin{itemize}
+			\item One-period model
+			\item Static portfolios
+		\end{itemize}
+		
+		\vfill
+		
+		But real markets evolve over time.
+		
+		\vfill
+		
+		To extend no-arbitrage to multi-period markets,
+		we need:
+		
+		\begin{itemize}
+			\item Trading strategies
+			\item Self-financing condition
+			\item Replicating portfolios
+		\end{itemize}
+		
+	\end{frame}
+	
+	%-------------------------------
+	\subsection{Self-Financing Trading Strategies}
+	\begin{frame}{Trading Strategies}
+		A trading strategy consists of:
+		\begin{itemize}
+			\item Holdings in risky assets $S_t$ (e.g., stocks)
+			\item Holdings in risk-free assets $B_t$ (e.g., bonds)
+		\end{itemize}
+		
+		Strategy denoted by $(\phi_t, \psi_t)$ where:
+		\begin{itemize}
+			\item $\phi_t$ = number of units in the risky asset
+			\item $\psi_t$ = number of units in the risk-free bond
+		\end{itemize}
+		
+		\vfill
+		\textbf{Value of portfolio at time $t$:}
+		\[
+		V_t=\phi_t S_t + \psi_t B_t.
+		\]
+	\end{frame}
+	
+	\begin{frame}{Self-Financing Condition}
+		A strategy is \textbf{self-financing} if:
+		\[
+		dV_t = \phi_t\, dS_t + \psi_t\, dB_t.
+		\]
+		
+		Meaning:  
+		\begin{itemize}
+			\item No external cash is added or withdrawn
+			\item All changes in portfolio value are due to price movements and internal transactions
+		\end{itemize}
+		
+		At discrete times this implies:
+		\[
+		\phi_{t+1} S_{t+1} + \psi_{t+1} B_{t+1}
+		= \phi_t S_{t+1} + \psi_t B_{t+1}.
+		\]
+
+	\end{frame}
+	
+	\begin{frame}{Putting It All Together}
+		The concepts above
+		\begin{itemize}
+			\item tell us \textit{"When is a price consistent, and how can I hedge or exploit it?"}
+			\item are necessary for \textbf{pricing options and other derivatives}. We will see some applications in the next chapter.
+		\end{itemize}
+		
+		Without these concepts, models are \textbf{arbitrary or inconsistent}.
+		
+		\begin{center}
+			\textit{"Learn the rules first, so you can play the game correctly."}
+		\end{center}
+	\end{frame}
+	
+	
+	%-------------------------------
+	\subsection{Put-Call Parity}
+	
+	\begin{frame}{Put-Call Parity}
+		Consider the following setup: \\
+		\vspace{0.2cm}
+		\textbf{European Call Option:}
+		\begin{itemize}
+			\item Right to \textbf{buy} underlying asset at strike \(K\)
+			\item Expires at time \(T\)
+		\end{itemize}
+		Given underlying price of a non-dividend paying stock \(S_T\):
+		\[
+		\text{Call payoff:}\quad C_T = \max(S_T-K,\,0)
+		\]
+		
+		\textbf{European Put Option:}
+		\begin{itemize}
+			\item Right to \textbf{sell} underlying asset at strike \(K\)
+			\item Expires at time \(T\)
+		\end{itemize}
+		Given underlying price of a non-dividend paying stock \(S_T\):
+		\[
+		\text{Put payoff:}\quad P_T = \max(K-S_T,\,0)
+		\]
+		
+		\textbf{Risk-Free Rate:} r-\%
+	\end{frame}
+	
+	\begin{frame}{Put-Call Parity: Derivation}
+		Consider two portfolios at time $t=0$:
+		\[
+		\text{Portfolio A: } C_0 - P_0
+		\]
+		\[
+		\text{Portfolio B: } S_0 - K e^{-rT}
+		\]
+		
+		Consider the payoffs of the two portfolios at maturity ($t=T$):
+		\begin{align*}
+			A_T &= \max(S_T-K,0) - \max(K-S_T,0)
+			= S_T - K\\[1em]
+			B_T &= S_T - K
+		\end{align*}
+		
+		Since A and B have same terminal payoff,
+		no arbitrage implies:
+		\[
+		C_0 - P_0 = S_0 - K e^{-rT}.
+		\]
+		
+		\textbf{Interpretation:}  
+		A long call and short put replicates a forward position in the underlying.
+		
+	\end{frame}
+	
+	\begin{frame}{Put-Call Parity - Illustration}
+		\includegraphics[width=\textwidth]{Images//Put_Call_Parity.pdf}
+	\end{frame}
+	
+	%-------------------------------
+	
+
+	\begin{frame}{Example: MINI S\&P CON1 (Option on Futures)}
+		\begin{itemize}
+			\item Underlying (Futures): \textbf{MINI S\&P CON1}
+			\item Date: 16.03.2026
+			\item Maturity: 20.03.2026 (4 days)
+			\item Futures price: \(F_0 = 6704.75\)
+			\item Strike: \(K = 6700\)
+			\item Call price: \(C = 63.75\)
+			\item Put price: \(P = 59.00\)
+			\item Risk‑free rate assumption: \(r \approx 3.7\%\)
+		\end{itemize}
+	\end{frame}
+	
+	% Slide 2: Parity Formula
+	\begin{frame}{Put-Call Parity for Options on Futures}
+		\small
+		For European options on futures, no‑arbitrage implies:
+		\[
+		\boxed{C - P = F_0 - K e^{-rT}}
+		\]
+		Since \(-rT \approx 0\) (short maturity) we assume:
+		\[
+		\boxed{C - P = F_0 - K}
+		\]
+		Compute the left‑hand side:
+		\[
+		C - P = 63.75 - 59.00 = 4.75
+		\]
+		Compute the right‑hand side:
+		\[
+		F_0 - K = 6704.75 - 6700 = 4.75
+		\]
+		
+		\textbf{Conclusion:} Put–call parity holds exactly given the data. No arbitrage violation is present.
+		\begin{itemize}
+			\item In practice, small deviations of put-call parity are possible due to bid-ask spreads.
+			\item Traders can use this parity to check consistency across options and futures prices.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Example: Parity Check}
+		Given:  
+		\[
+		S_0=100,\quad K=100,\quad r=5\%,\quad T=1,\quad P_0=5
+		\]
+		
+		
+		Compute $C_0$ so that the parity holds.
+		\[
+		Solution: \boxed{C_0 \approx 9.88}
+		\]
+		
+	\end{frame}
+

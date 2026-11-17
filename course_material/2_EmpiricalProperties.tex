@@ -1,0 +1,253 @@
+
+%\frame{\titlepage}
+
+\subsection{Stylized Facts of Financial Time-Series}
+
+%---------------------------------------------------------
+\begin{frame}{Prices and Returns}
+	\begin{itemize}
+		\item Financial time series typically analyzed via \textbf{log-returns}
+		\[
+		R_t = \log(P_t) - \log(P_{t-1})
+		\]
+		\item Log-returns preferred because:
+		\begin{itemize}
+			\item time-additive
+			\item approximately equal to simple returns for small changes
+			\item naturally arises in continuous-time models
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------
+\begin{frame}{Distributional Properties of Asset Returns}
+	\small
+	\begin{itemize}
+		\item \textbf{Non-IID Returns:} 
+		Financial return series are not independent and identically distributed, even though linear autocorrelation in raw returns is weak.
+		
+		\item \textbf{Volatility Clustering:}
+		Periods of high volatility tend to be followed by high volatility, and calm periods by calm periods.
+		
+		\item \textbf{Non-Normality and Heavy Tails:}
+		Return distributions deviate from the Gaussian assumption and exhibit fatter tails.
+		
+		\item \textbf{Time-Interval of Return Series:}
+		Phenomena of return distributions become less pronounced with longer intervals. I.e. less volatility clustering, more iid, less heavy tailed and more normal. 
+		
+		\item \textbf{Persistence in Nonlinear Transformations:}
+		Although $R_t$ shows little serial correlation, nonlinear functions such as $|R_t|$ and $R_t^2$
+		display strong and persistent autocorrelation.
+		
+		%\item \textbf{Conditional Mean Close to Zero:}
+		%Expected returns over short horizons are typically small relative to their volatility.
+		
+		\item \textbf{Excess Kurtosis:}
+		Empirical kurtosis values exceed the Gaussian benchmark of $3$.
+		
+		\item \textbf{Skewness:}
+		Return distributions often exhibit asymmetry, with losses frequently larger than gains (left-skew).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Non-IID Returns, Volatility Clustering}
+	\includegraphics[width=\textwidth]{Images//SPX_Daily_Return_Realized_Simulated.pdf}
+\end{frame}
+
+\begin{frame}{Non-Normality and Heavy Tails}
+	\includegraphics[width=\textwidth]{Images//SPX_NonNormality_HeavyTails.pdf}
+\end{frame}
+
+\begin{frame}{Return Frequency and Normality}
+	\includegraphics[width=\textwidth]{Images//SPX_Return_Normality_Frequency.pdf}
+\end{frame}
+
+\begin{frame}{Persistence in Nonlinear Transformations}
+	\includegraphics[width=\textwidth]{Images//SPX_Autocorrelation_Realized_Simulated.pdf}
+\end{frame}
+
+\begin{frame}{Excess Kurtosis and Skewness}
+	\includegraphics[width=\textwidth]{Images//SPX_Skewness_Kurtosis.pdf}
+\end{frame}
+
+\begin{frame}{Multivariate Stylized Facts}
+	\begin{itemize}
+		\item \textbf{Weak Cross-Correlation in Raw Returns:}
+		Apart from contemporaneous dependence, there is little evidence of cross-correlation between returns.
+		
+		\item \textbf{Strong Cross-Correlation in Volatility:}
+		Absolute and squared returns show pronounced cross-correlation across assets, indicating co-movements in volatility.
+		
+		\item \textbf{Time-Varying Correlation:}
+		Correlations between return series are not constant over time and tend to increase in periods of market stress.
+		
+		\item \textbf{Dependence in Extremes:}
+		Extreme returns in one market are often accompanied by extreme returns in other markets,
+		reflecting tail dependence and joint crashes.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Cross-Correlation in Returns \& Variance}
+	\includegraphics[width=\textwidth]{Images//Siemens_BMW_CCF.pdf}
+	The cross-correlation function at lag $k$ measures the correlation between $r_t^{Siemens}$ and $r_{t-k}^{BMW}$.
+\end{frame}
+
+\begin{frame}{Time-Varying Correlation}
+	\includegraphics[width=\textwidth]{Images//Siemens_BMW_roll_correlation.pdf}
+\end{frame}
+
+\begin{frame}{Dependence in Extremes}
+	\includegraphics[width=\textwidth]{Images//Siemens_BMW_taildependence.pdf}
+\end{frame}
+
+\subsection{Statistical Tests}
+
+\begin{frame}{Ljung--Box Test (Serial Correlation)}
+	
+	\textbf{Purpose:}  
+	Test whether returns are serially uncorrelated.
+	
+	\vspace{0.5em}
+	
+	\textbf{Null hypothesis:}
+	\[
+	H_0: \rho(1)=\rho(2)=\dots=\rho(m)=0
+	\]
+	
+	\textbf{Test statistic:}
+	\[
+	Q = T(T+2)\sum_{k=1}^{m} \frac{\hat{\rho}(k)^2}{T-k}
+	\]
+	
+	\begin{itemize}
+		\item $T$ = sample size
+		\item $\hat{\rho}(k)$ = sample autocorrelation
+	\end{itemize}
+	
+	\textbf{Under $H_0$:}
+	\[
+	Q \sim \chi^2(m)
+	\]
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Reject $H_0$ $\Rightarrow$ linear predictability
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Engle's ARCH LM Test (Volatility Clustering)}
+	
+	\textbf{Purpose:}  
+	Test for volatility clustering.
+	
+	\vspace{0.5em}
+	
+	\textbf{Procedure:}
+	\begin{enumerate}
+		\item Estimate mean equation, obtain residuals $\hat{\varepsilon}_t$
+		\item Regress $\hat{\varepsilon}_t^2$ on $p$ lags:
+		\[
+		\hat{\varepsilon}_t^2 = \alpha_0 + \sum_{i=1}^{p} \alpha_i \hat{\varepsilon}_{t-i}^2 + u_t
+		\]
+	\end{enumerate}
+	
+	\textbf{Null hypothesis:}
+	\[
+	H_0: \alpha_1=\dots=\alpha_p=0
+	\]
+	
+	\textbf{Test statistic:}
+	\[
+	LM = T R^2 \sim \chi^2(p)
+	\]
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Reject $H_0$ $\Rightarrow$ ARCH effects present
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Jarque--Bera Test (Non-Normality)}
+	
+	\textbf{Purpose:}  
+	Test whether returns are normally distributed.
+	
+	\vspace{0.5em}
+	
+	\textbf{Null hypothesis:}
+	\[
+	H_0: \text{Data are normally distributed}
+	\]
+	
+	\textbf{Test statistic:}
+	\[
+	JB = \frac{T}{6}\left(S^2 + \frac{(K-3)^2}{4}\right)
+	\]
+	
+	\begin{itemize}
+		\item $S$ = skewness
+		\item $K$ = kurtosis
+	\end{itemize}
+	
+	\textbf{Under $H_0$:}
+	\[
+	JB \sim \chi^2(2)
+	\]
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Reject $H_0$ $\Rightarrow$ Returns are not normally distributed
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Augmented Dickey--Fuller (ADF) Test (Stationarity)}
+	
+	\textbf{Purpose:}  
+	Test for unit roots (non-stationarity).
+	
+	\vspace{0.5em}
+	
+	\textbf{Regression:}
+	\[
+	\Delta X_t = \alpha + \beta t + \gamma X_{t-1}
+	+ \sum_{i=1}^{p} \phi_i \Delta X_{t-i} + \varepsilon_t
+	\]
+	
+	\textbf{Null hypothesis:}
+	\[
+	H_0: \gamma = 0 \quad (\text{unit root})
+	\]
+	
+	\textbf{Alternative:}
+	\[
+	\gamma < 0 \quad (\text{stationary})
+	\]
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Prices: typically unit root
+		\item Returns: typically stationary
+	\end{itemize}
+	
+\end{frame}
+
+
+%---------------------------------------------------------
+\begin{frame}{Summary}
+	\begin{itemize}
+		\item Returns are non-Gaussian, heavy-tailed, and skewed
+		\item Little autocorrelation in returns, strong autocorrelation in volatility
+		\item Volatility is persistent
+		\item Joint extreme events occur more often than normal theory predicts
+		\item These empirical facts drive modern quantitative risk management
+		\item Empirical properties motivate:
+		\begin{itemize}
+			\item ARMA / GARCH models
+			\item Heavy-tailed distributions (e.g. Pareto) / Extreme value theory (EVT)
+			\item Copulas (dependence structure in tails)
+		\end{itemize}
+	\end{itemize}
+\end{frame}

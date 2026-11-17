@@ -1,0 +1,1197 @@
+
+
+\subsection{Binomial Option Pricing}
+
+%------------------------------------------------
+\begin{frame}{One-Period Binomial Model}
+	We consider a one-period binomial model:
+	
+	\begin{itemize}
+		\item Stock price today: $S_0$
+		\item Stock can go up: $S_u = S_0 \cdot u$
+		\item Stock can go down: $S_d = S_0 \cdot d$
+		\item Risk-free rate: $r$
+		\item Option payoff at $T$:
+		\[
+		C_u = \max(S_u - K, 0), \quad
+		C_d = \max(S_d - K, 0)
+		\]
+	\end{itemize}
+	
+	Goal: Compute the present value of the option $C_0$.
+\end{frame}
+
+\begin{frame}{No-Arbitrage Condition in Binomial Model}
+	To avoid arbitrage, the risk-free growth must lie strictly between up and down moves:
+	
+	\[ d < 1+r < u. \]
+	
+	\begin{itemize} \item If $1+r \le d$: borrow money, buy stock, guaranteed profit. \item If $1+r \ge u$: short stock, invest at risk-free rate, guaranteed profit. \item Ensures: \[ 0 < q = \frac{(1+r)-d}{u-d} < 1. \] \end{itemize}
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Replicating Portfolio}
+	We can replicate the option by holding:
+	
+	\begin{itemize}
+		\item $\Delta$ shares of the stock
+		\item $B$ invested in the risk-free bond
+	\end{itemize}
+	
+	The portfolio must match option payoffs in both states:
+	\[
+	\Delta S_u + B(1+r) = C_u, \quad
+	\Delta S_d + B(1+r) = C_d
+	\]
+	
+	\begin{itemize}
+		\item Solve for $\Delta$ and $B$:
+		\[
+		\Delta = \frac{C_u - C_d}{S_u - S_d}, \quad
+		B = \frac{C_d - \Delta S_d}{1+r}
+		\]
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Risk-Neutral Probability}
+	Instead of explicitly solving for $\Delta$ and $B$, we define the risk-neutral probability $q$:
+	
+	\[
+	q = \frac{(1+r) - d}{u - d}
+	\]
+	
+	\begin{itemize}
+		\item $q$ is not the real-world probability of an up move
+		\item $q$ is the probability under which the expected growth of the stock equals the risk-free rate
+	\end{itemize}
+	
+	Option price via risk-neutral expectation:
+	\[
+	C_0 = \frac{q C_u + (1-q) C_d}{1+r}
+	\]
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Derivation of Risk-Neutral Probability}
+	We want the portfolio to earn the risk-free return (no-arbitrage).  
+	
+	Expected stock price at $t=1$ under $q$:
+	\[
+	\mathbb{E}_q[S_1] = q S_u + (1-q) S_d
+	\]
+	
+	For no-arbitrage, this must equal the risk-free growth:
+	\[
+	\mathbb{E}_q[S_1] = S_0 (1+r)
+	\]
+	
+	Solve for $q$:
+	\[
+	q S_u + (1-q) S_d = S_0 (1+r) \quad \Rightarrow \quad
+	q = \frac{S_0(1+r) - S_d}{S_u - S_d} = \frac{(1+r) - d}{u - d}
+	\]
+\end{frame}
+
+\begin{frame}{Example: One-Period Binomial Call Option}
+	
+	\textbf{Given:}
+	\[
+	S_0 = 100, \quad u = 1.1, \quad d = 0.9, \quad r = 0.05, \quad K = 102
+	\]
+	
+	\vspace{0.2cm}
+	\textbf{Step 1: Compute stock prices at $T$:}
+	\[
+	S_u = S_0 \cdot u = 110, \quad
+	S_d = S_0 \cdot d = 90
+	\]
+	
+	\vspace{0.2cm}
+	\textbf{Step 2: Option payoffs at $T$:}
+	\[
+	C_u = \max(S_u - K, 0) = 8, \quad
+	C_d = \max(S_d - K, 0) = 0
+	\]
+	
+		
+	\textbf{Step 3: Risk-neutral probability:}
+	\[
+	q = \frac{(1+r) - d}{u - d} = \frac{1.05 - 0.9}{1.1 - 0.9} = 0.75
+	\]
+\end{frame}
+
+\begin{frame}{Example: One-Period Binomial Call Option}
+
+	\textbf{Step 4: Replicating portfolio:}
+	\[
+	\Delta = \frac{C_u - C_d}{S_u - S_d} = \frac{8 - 0}{110 - 90} = 0.4
+	\]
+	\[
+	B = \frac{C_d - \Delta S_d}{1+r} = \frac{0 - 0.4 \cdot 90}{1.05} \approx -34.29
+	\]
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item Buy 0.4 shares of the stock
+		\item Borrow 34.29 at the risk-free rate
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	\textbf{Step 5: Option price:} \\
+	\textit{Via risk neutral probability:}
+	\[
+	C_0 = \frac{q \cdot C_u + (1-q) \cdot C_d}{1+r} = \frac{0.75 \cdot 8 + 0.25 \cdot 0}{1 + 0.05} \approx 5.71
+	\]
+	\textit{Via replicating portfolio:}
+	\[
+	C_0 = \Delta S_0 + B = 0.4 \cdot 100 - 34.29 \approx 5.71
+	\]
+\end{frame}
+
+\begin{frame}{One-Period Binomial Model}
+	\begin{tikzpicture}[scale=1, every node/.style={draw, rectangle, rounded corners, minimum width=1.8cm, minimum height=0.8cm, align=center}]
+		% Period 0
+		\node (S0) at (-2.5,0) {$S_0 = 100$ \\ $C_0 \approx 5.71$};
+		
+		% Period 1
+		\node (Su) at (5,2) {$S_u = 110$ \\ $C_u = 8$};
+		\node (Sd) at (5,-2) {$S_d = 90$ \\ $C_d = 0$};
+		
+		% Arrows: stock moves
+		\draw[->, thick] (S0) -- (Su) node[midway, above, draw=none] {$q = 0.75$};
+		\draw[->, thick] (S0) -- (Sd) node[midway, above, draw=none] {$1-q = 0.25$};
+		
+		% Optional: replicating portfolio note
+		\node[draw=none, align=left] at (0,-3.5) {\footnotesize
+			Replicating portfolio: $\Delta = 0.4$ shares, $B \approx -34.29$ (borrow)
+		};
+	\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Multi-Period Binomial Tree}
+	\begin{itemize}
+		\item Extend the one-period model to $N$ periods.
+		\item At each node, stock can move up by factor $u$ or down by factor $d$.
+		\item Backward induction: compute option value from terminal nodes to $t=0$.
+	\end{itemize}
+	
+	\textbf{Example: 2-period call option tree:}
+	
+	\[
+	S_0 \to
+	\begin{cases} 
+		S_0 u \to S_0 u^2 \\ 
+		S_0 d \to S_0 ud 
+	\end{cases} \to \cdots
+	\]
+\end{frame}
+
+\begin{frame}{Two-Period Binomial Model}
+	\begin{tikzpicture}[scale=1, every node/.style={draw, rectangle, rounded corners, minimum width=1.5cm, minimum height=0.8cm, align=center}]
+		% Period 0
+		\node (S0) at (0,0) {$S_0 = 100$ \\ $C_0 \approx 9.69$};
+		
+		% Period 1
+		\node (Su) at (4,2) {$S_u = 110$ \\ $C_u \approx 13.57$};
+		\node (Sd) at (4,-2) {$S_d = 90$ \\ $C_d = 0$};
+		
+		% Period 2
+		\node (Suu) at (8,3) {$S_{uu} = 121$ \\ $C_{uu} = 19$};
+		\node (Sud) at (8,1) {$S_{ud} = 99$ \\ $C_{ud} = 0$};
+		\node (Sdu) at (8,-1) {$S_{du} = 99$ \\ $C_{du} = 0$};
+		\node (Sdd) at (8,-3) {$S_{dd} = 81$ \\ $C_{dd} = 0$};
+		
+		% Arrows: stock prices
+		\draw[->, thick] (S0) -- (Su);
+		\draw[->, thick] (S0) -- (Sd);
+		
+		\draw[->, thick] (Su) -- (Suu);
+		\draw[->, thick] (Su) -- (Sud);
+		\draw[->, thick] (Sd) -- (Sdu);
+		\draw[->, thick] (Sd) -- (Sdd);
+	\end{tikzpicture}
+	
+	Why is the price $C_0 \approx 9.69$ higher than in the one-period model?
+\end{frame}
+
+
+\begin{frame}{Multi-period binomial tree}
+	\begin{itemize}
+		\item For $N$ steps with step size $\Delta t = T/N$, node values built by repeated $u$ and $d$ movements.
+		\item At each step: \[ S \to Su \quad \text{or} \quad S \to Sd. \] 
+		\item Option value computed by \textbf{backward induction}. 
+		\item Risk-neutral pricing:
+		\[ C_0 = (1+r)^{-N} \sum_{j=0}^N \binom{N}{j} q^j (1-q)^{N-j} C_{j} \]
+		where $C_j$ is payoff at node with $j$ up-moves.
+		\item As $N\to\infty$ and $\Delta t \to 0$, the binomial model converges to Black--Scholes (lognormal limit).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Example}
+	Consider a \textbf{two-step binomial tree} for a stock that pays no dividends:
+	
+	\begin{itemize}
+		\item Current stock price: $S_0 = 100$
+		\item Up factor: $u = 1.1$, Down factor: $d = 0.9$
+		\item Risk-free interest rate: $r = 5\%$ per year (annual compounding)
+		\item Time horizon: $T = 2$ years
+	\end{itemize}
+	
+	\medskip
+	
+	\textbf{Terminal stock prices at $T=2$:} 
+	\[
+	S_{uu}=121, \quad S_{ud}=S_{du}=99, \quad S_{dd}=81
+	\]
+\end{frame}
+
+\begin{frame}{Example: Tasks}
+	\begin{enumerate}
+		\item Calculate the price of a two-year \textbf{European put} with strike $K=106$ using:
+		\begin{enumerate}
+			\item Replication argument
+			\item Risk-neutral expectation
+		\end{enumerate}
+		\item Calculate the price of a two-year \textbf{American put} with strike $K=106$ using replication, and verify that the American put is strictly more expensive than the European.
+		\item Calculate the prices of a two-year \textbf{European put} and \textbf{American put} with strike $K=86$. Discuss what is different compared to part (b).
+	\end{enumerate}
+\end{frame}
+
+%--------------------------------------------------
+\begin{frame}{Example: (a) European Put, $K=106$}
+	\textbf{Risk-Neutral Probability:}
+	\[
+	100(1.05) = q \cdot 110 + (1-q) \cdot 90
+	\]
+	\[
+	105 = 110q + 90 - 90q = 90 + 20q \implies q = 0.75
+	\]
+	
+	\textbf{Terminal payoffs:}
+	\[
+	P_T = (K - S_T)^+
+	\]
+	\[
+	\begin{array}{c|c}
+		S_T & P_T \\ \hline
+		121 & 0 \\
+		99 & 7 \\
+		81 & 25
+	\end{array}
+	\]
+	
+	\textbf{Risk-neutral pricing:}
+	\[
+	P_0 = \frac{1}{1.05^2} \Big[ 2 \cdot 0.75 \cdot 0.25 \cdot 7 + 0.25^2 \cdot 25 \Big] \approx 3.80
+	\]
+\end{frame}
+
+%--------------------------------------------------
+\begin{frame}{Example: (a) European Put, $K=106$}
+	\textbf{Replication argument}
+	\begin{itemize}
+		\item At $t=1$, up node $S=110$:
+		\[
+		\Delta (121) + B(1.05) = 0, \quad \Delta (99) + B(1.05) = 7
+		\]
+		\[
+		\Delta = -0.3182, \quad B = 36.67 \implies V_u = 1.67
+		\]
+		\item At $t=1$, down node $S=90$:
+		\[
+		\Delta (99) + B(1.05) = 7, \quad \Delta (81) + B(1.05) = 25
+		\]
+		\[
+		\Delta=-1, \quad B = 100.95 \implies V_d=10.95
+		\]
+		\item At $t=0$: 
+		\[
+		V_0 = -0.464 \cdot 100 + 50.20 = 3.80
+		\]
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Example: (b) American Put, $K=106$}
+	\textbf{Early exercise check at $t=1$:}
+	\[
+	\begin{array}{c|c|c|c}
+		S & \text{Intrinsic} & \text{Continuation} & \text{Value} \\ \hline
+		110 & 0 & 1.67 & 1.67 \\
+		90 & 16 & 10.95 & 16
+	\end{array}
+	\]
+	
+	\textbf{Price at $t=0$ via replication:}
+	\[
+	V_0^{Am} = -0.7165 \cdot 100 + 76.66 \approx 5 > P_0^{Eu}
+	\]
+	
+	For a deep ITM put, early exercise can be optimal!
+\end{frame}
+
+%--------------------------------------------------
+\begin{frame}{Example: (c) Put with $K=86$}
+	\textbf{Terminal payoffs:}
+	\[
+	\begin{array}{c|c}
+		S_T & P_T \\ \hline
+		121 & 0 \\
+		99 & 0 \\
+		81 & 5
+	\end{array}
+	\]
+	
+	\textbf{European put price:}
+	\[
+	P_0^{Eu} = \frac{0.25^2 \cdot 5}{1.05^2} \approx 0.28
+	\]
+	
+	\textbf{American put:} Early exercise is never optimal
+	\[
+	P_0^{Am} = P_0^{Eu} = 0.28
+	\]
+	
+	\textbf{Key difference:} American put $>$ European put only if early exercise is optimal.
+\end{frame}
+
+%--------------------------------------------------
+\begin{frame}{Example: Summary}
+	\begin{itemize}
+		\item European put $K=106$: $P_0^{Eu}=3.80$
+		\item American put $K=106$: $P_0^{Am} \approx 4.99$ (early exercise valuable)
+		\item European/American put $K=86$: $P_0=0.28$ (no early exercise)
+		\item American premium arises from early exercise when in the money
+	\end{itemize}
+\end{frame}
+
+\subsection{Black-Scholes}
+
+\begin{frame}{What is a Stochastic Process?}
+	
+	A \textbf{stochastic process} is a collection of random variables
+	\[
+	\{X_t : t \in T\}
+	\]
+	indexed here by time, where each $X_t$ is defined on the same probability space.
+	
+	\vspace{0.2cm}
+	
+	\textbf{Intuition} \\
+	\begin{itemize}
+		\item A stochastic process describes the \textbf{evolution of a random system over time}.
+		\item At each time $t$, the value $X_t$ is uncertain.
+		\item Instead of a single path, we consider many possible \textbf{sample paths}.
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	
+	\textbf{Examples}
+	\begin{itemize}
+		\item Stock prices (e.g., modeled by geometric Brownian motion)
+		\item Interest rates
+		\item Random walk: $X_t = X_{t-1} + \varepsilon_t$
+	\end{itemize}	
+\end{frame}
+
+\begin{frame}{Stochastic Process: Random Walk vs. S\&P500 Returns}
+	\includegraphics[width=\textwidth]{5_BinomialTree/stochastic_process.pdf}
+\end{frame}
+
+\begin{frame}{Markov Property}
+	A stochastic process $\{X_t\}_{t \ge 0}$ satisfies the \emph{Markov property} if
+	\[
+	\Pr(X_{t+1} \leq x \mid X_t, X_{t-1}, \dots, X_0) = \Pr(X_{t+1} \leq x \mid X_t).
+	\]
+	
+	\vspace{0.3cm}
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item The future depends only on the present state
+		\item The past is irrelevant once the present is known
+	\end{itemize}
+	
+	\textbf{Markov processes in finance}: \\
+	\begin{itemize}
+		\item Asset prices are often modeled as Markov processes
+		\item Conditional on the current price, future dynamics are independent of history
+		\item Simplifies pricing and hedging of derivatives
+		\item Examples:	(Geometric) Brownian motion
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Wiener Process (Brownian Motion)}
+	A Wiener process $\{W_t\}_{t \ge 0}$ satisfies:
+	\begin{enumerate}
+		\item $W_0 = 0$
+		\item Independent increments
+		\item $W_t - W_s \sim \mathcal{N}(0, t-s)$ for $t>s$
+		\item Continuous paths
+	\end{enumerate}
+	
+	
+	\vspace{0.3cm}
+	\textbf{Key properties:}
+	\begin{itemize}
+		\item Mean zero
+		\item Variance grows linearly in time
+	\end{itemize}
+	
+	Used to model:
+	\begin{itemize}
+		\item Returns
+		\item Shocks to asset prices
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{It\^o Process}
+	A stochastic process $X_t$ is an \textbf{It\^o process} if it satisfies
+	\[
+	\mathrm{d}X_t = \mu(X_t,t)\,\mathrm{d}t + \sigma(X_t,t)\,\mathrm{d}W_t
+	\]
+	
+	
+	\vspace{0.3cm}
+	where:
+	\begin{itemize}
+		\item $\mu$ is the drift term
+		\item $\sigma$ is the diffusion term
+		\item \(W_t\) is the standard Brownian motion 
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Geometric Brownian Motion (GBM)}
+	Stock prices in Black--Scholes follow
+	\begin{equation}\label{eq:gbm}
+		\mathrm{d}S_t = \mu S_t\,\mathrm{d}t + \sigma S_t\,\mathrm{d}W_t
+	\end{equation}
+	
+	\vspace{0.3cm}
+	\textbf{Features:}
+	\begin{itemize}
+		\item Proportional drift ($\mu$) and volatility ($\sigma$)
+		\item Ensures $S_t > 0$
+		\item Markov and It\^o process
+	\end{itemize}
+	
+	\textbf{Assumptions:}
+	\begin{itemize} 
+		\item Returns (not prices) are approximately normal. 
+		\item Volatility scales with level of the stock. 
+		\item Prices must remain positive. 
+	\end{itemize} 
+\end{frame}
+
+\begin{frame}{Itô's Lemma: General Form}
+	Let \(X_t\) be an Itô process:
+	\[
+	dX_t = \mu(X_t,t)\, dt + \sigma(X_t,t)\, dW_t
+	\]
+	and let \(f(X_t, t)\) be a function that is once continuously differentiable in \(t\) and twice continuously differentiable in \(X\).  
+	
+	\textbf{Itô's Lemma (related to Taylor series expansion):}
+	\[
+	df(X_t, t) = 
+	\underbrace{f_t}_{\text{time derivative}} dt +
+	\underbrace{f_X}_{\text{space derivative}} dX_t +
+	\underbrace{\frac{1}{2} f_{XX}}_{\text{Itô correction}} (dX_t)^2
+	\]
+	
+	where 
+	\[
+	f_t = \frac{\partial f}{\partial t}, \quad 
+	f_X = \frac{\partial f}{\partial X}, \quad 
+	f_{XX} = \frac{\partial^2 f}{\partial X^2}.
+	\]
+	
+	\textbf{Our goal:} Apply Itô's Lemma to a function \(f(S_t, t)\), e.g. \(\ln S_t\), or a general function of \(S_t\).
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Step 1: Write general Itô formula for GBM}
+	For \(f(S_t, t)\), Itô's Lemma gives:
+	\[
+	df = f_t \, dt + f_S \, dS_t + \frac{1}{2} f_{SS} \, (dS_t)^2
+	\]
+	
+	Substitute \(dS_t = \mu S_t \, dt + \sigma S_t \, dW_t\):
+	\[
+	df = f_t \, dt + f_S (\mu S_t dt + \sigma S_t dW_t) + \frac{1}{2} f_{SS} (\mu S_t dt + \sigma S_t dW_t)^2
+	\]
+	
+	\textbf{Next: Expand the square \((dS_t)^2\).}
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Step 2: Expand the Itô correction term}
+	\((dS_t)^2 = (\mu S_t dt + \sigma S_t dW_t)^2\)
+	
+	\vspace{0.5cm}
+	
+	Using stochastic calculus rules:  
+	
+	\vspace{0.5cm}
+	\[
+	(dt)^2 = 0, \quad dt\, dW_t = 0, \quad (dW_t)^2 = dt
+	\]
+	
+	\[
+	(dS_t)^2 = (\sigma S_t)^2 (dW_t)^2 + \text{higher order terms} = \sigma^2 S_t^2 dt
+	\]
+	
+	\(\Rightarrow\) The drift part of \(dS_t\) does not contribute to second-order term.
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Step 3: Substitute back into \(df\)}
+	Now, substitute \((dS_t)^2 = \sigma^2 S_t^2 dt\):
+	
+	\[
+	\begin{aligned}
+		df &= f_t dt + f_S (\mu S_t dt + \sigma S_t dW_t) + \frac{1}{2} f_{SS} (\sigma^2 S_t^2 dt) \\
+		&= \underbrace{(f_t + \mu S_t f_S + \frac{1}{2} \sigma^2 S_t^2 f_{SS})}_{\text{drift term}} dt + \underbrace{\sigma S_t f_S}_{\text{diffusion term}} dW_t
+	\end{aligned}
+	\]
+	
+	\begin{equation}\label{eq:ito_formula}
+		df = \big(f_t + \mu S_t f_S + \tfrac{1}{2} \sigma^2 S_t^2 f_{SS}\big) dt + \sigma S_t f_S dW_t
+	\end{equation}
+		
+	This is the Itô formula for GBM.
+\end{frame}
+
+%------------------------------------------------------------
+
+\begin{frame}{Step 4: Example: Log of stock price}
+	Let \(f(S_t) = \ln S_t\). Then:
+	
+	\[
+	f_S = \frac{1}{S_t}, \quad f_{SS} = -\frac{1}{S_t^2}, \quad f_t = 0
+	\]
+	
+	Substitute into GBM Itô formula:
+	\[
+	df = \left(0 + \mu S_t \cdot \frac{1}{S_t} + \frac{1}{2} \sigma^2 S_t^2 \cdot \left(-\frac{1}{S_t^2}\right)\right) dt + \sigma S_t \cdot \frac{1}{S_t} dW_t
+	\]
+	
+	Simplify:
+	
+	\begin{equation}\label{eq:gbm_log}
+		d \ln S_t = (\mu - \tfrac{1}{2} \sigma^2) dt + \sigma dW_t
+	\end{equation}
+		
+	This shows how the log-return of a GBM has drift corrected by the volatility term.
+\end{frame}
+
+\begin{frame}{Summary: Itô's Lemma and Log-Returns}
+	\small
+	\textbf{Starting point: Geometric Brownian Motion (GBM) Equation \ref{eq:gbm}}
+	\[
+	dS_t = \mu S_t \, dt + \sigma S_t \, dW_t
+	\]
+	
+	\vspace{0.3cm}
+	\textbf{We are interested in log-returns:} \(f(S_t) = \ln S_t\)
+	
+	\[
+	f_S = \frac{1}{S_t}, \quad f_{SS} = -\frac{1}{S_t^2}, \quad f_t = 0
+	\]
+	
+	\textbf{Apply Itô's Lemma Equation \ref{eq:gbm_log}:}
+	\[
+	d\ln S_t = \underbrace{(\mu - \tfrac{1}{2}\sigma^2)}_{\text{adjusted drift}} dt + \underbrace{\sigma}_{\text{diffusion}} dW_t
+	\]
+	
+	\vspace{0.1cm}
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item The \textbf{drift term is corrected} by \(-\tfrac12 \sigma^2\) due to volatility.
+		\item The diffusion term scales linearly with volatility.
+		\item Itô’s Lemma systematically handles \textbf{nonlinear transformations} of stochastic processes.
+		\item This is essential for derivatives pricing.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Lognormal Property of Stock Prices}
+	Solution of GBM:
+	\[
+	S_T = S_0 \exp\left( \left( \mu - \tfrac{1}{2}\sigma^2 \right)T + \sigma W_T \right)
+	\]
+	
+	
+	\vspace{0.3cm}
+	\begin{itemize}
+		\item $\ln S_T$ is normally distributed
+		\item $S_T$ is lognormally distributed
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	Implications
+	\begin{itemize}
+		\item Prices remain strictly positive
+		\item Distribution is skewed
+		\item Volatility drives dispersion of outcomes
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Black--Scholes--Merton PDE Derivation}
+	
+	\textbf{Stock price dynamics (Geometric Brownian Motion):}
+	\[
+	\mathrm{d}S = \mu S\,\mathrm{d}t + \sigma S\,\mathrm{d}z
+	\]
+	
+	\vspace{0.3cm}
+	
+	\textbf{Option price as a function:} $f = f(S,t)$
+	
+	Applying It\^o's Lemma:
+	\begin{align*}
+		\mathrm{d}f
+		&=
+		\left(
+		\frac{\partial f}{\partial t}
+		+ \mu S \frac{\partial f}{\partial S}
+		+ \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 f}{\partial S^2}
+		\right)\mathrm{d}t \\
+		&\quad +
+		\sigma S \frac{\partial f}{\partial S}\,\mathrm{d}z
+	\end{align*}
+	
+\end{frame}
+
+
+%------------------------------------------------
+
+\begin{frame}{Constructing a Riskless Portfolio}
+	
+	\textbf{Goal:} Eliminate risk by constructing a locally riskless portfolio.
+	
+	\vspace{0.3cm}
+	
+	Consider the portfolio:
+	\[
+	\Pi = -f + \frac{\partial f}{\partial S} S
+	\]
+	
+	\begin{itemize}
+		\item Short one option
+		\item Long $\Delta = \frac{\partial f}{\partial S}$ shares
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	Change in portfolio value:
+	\[
+	\mathrm{d}\Pi = -\mathrm{d}f + \frac{\partial f}{\partial S}\,\mathrm{d}S
+	\]
+	
+\end{frame}
+
+
+%------------------------------------------------
+
+\begin{frame}{Eliminating Risk}
+	
+	Substitute $\mathrm{d}S$ and $\mathrm{d}f$:
+	
+	\vspace{0.3cm}
+	
+	\textbf{Stochastic terms:}
+	\[
+	\sigma S \frac{\partial f}{\partial S}\,\mathrm{d}z
+	-
+	\frac{\partial f}{\partial S} \cdot \sigma S\,\mathrm{d}z = 0
+	\]
+	
+	\vspace{0.3cm}
+	
+	\textbf{Key insight:}
+	\begin{itemize}
+		\item The $\mathrm{d}z$ terms cancel exactly
+		\item The portfolio is locally \textbf{riskless}
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	Resulting portfolio dynamics:
+	\[
+	\mathrm{d}\Pi
+	=
+	\left(
+	-\frac{\partial f}{\partial t}
+	- \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 f}{\partial S^2}
+	\right)\mathrm{d}t
+	\]
+	
+\end{frame}
+
+
+%------------------------------------------------
+
+\begin{frame}{No-Arbitrage Argument}
+	
+	\textbf{Key economic assumption:}
+	\begin{itemize}
+		\item A riskless portfolio must earn the risk-free rate $r$
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	Thus:
+	\[
+	\mathrm{d}\Pi = r \Pi \mathrm{d}t
+	\]
+	
+	Substituting $\Pi = -f + \frac{\partial f}{\partial S} S$:
+	
+	\vspace{0.3cm}
+	
+	\textbf{Black--Scholes--Merton PDE:}
+	\[
+	\frac{\partial f}{\partial t}
+	+ \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 f}{\partial S^2}
+	+ r S \frac{\partial f}{\partial S}
+	- r f = 0
+	\]
+	
+	\vspace{0.3cm}
+	
+	\textbf{Important:} The drift $\mu$ disappears $\Rightarrow$ pricing is independent of expected returns.
+	
+\end{frame}
+
+
+%------------------------------------------------
+
+\begin{frame}{Boundary Conditions: European Options}
+	
+	\textbf{The PDE alone does not determine the solution.}
+	
+	\vspace{0.3cm}
+	
+	\textbf{We need boundary (terminal) conditions:}
+	
+	At maturity $t = T$:
+	
+	\begin{itemize}
+		\item European call:
+		\[
+		f(S,T) = \max(S - K, 0)
+		\]
+		
+		\item European put:
+		\[
+		f(S,T) = \max(K - S, 0)
+		\]
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\textbf{Interpretation:}
+	\begin{itemize}
+		\item The PDE works backward from maturity to today
+	\end{itemize}
+	
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Black--Scholes--Merton Formulas}
+	European call price:
+	\[
+	C = S_0 N(d_1) - K e^{-rT} N(d_2)
+	\]
+	
+	
+	European put price:
+	\[
+	P = K e^{-rT} N(-d_2) - S_0 N(-d_1)
+	\]
+	
+	\[
+	d_1 = \frac{\ln(S_0/K) + (r + \tfrac{1}{2}\sigma^2)T}{\sigma \sqrt{T}},
+	\quad
+	d_2 = d_1 - \sigma \sqrt{T}
+	\]
+	
+	
+	\vspace{0.3cm}
+	$N(\cdot)$ denotes the standard normal CDF.
+\end{frame}
+
+\begin{frame}{Example: Black-Scholes Call}
+	Given:
+	\[
+	S_0=100, \quad K=100, \quad r=0.05, \quad T=1, \quad \sigma=0.2
+	\]
+	
+	Compute:
+	\[
+	d_1 = \frac{\ln(100/100) + (0.05+0.02) \cdot 1}{0.2} = 0.35
+	\]
+	\[
+	d_2 = 0.35 - 0.2 = 0.15
+	\]
+	
+	Call price:
+	\[
+	C_0 = 100 N(0.35) - 100 e^{-0.05} N(0.15) \approx 10.45
+	\]
+\end{frame}
+
+\begin{frame}{Empirical Evidence on Black--Scholes}
+	
+	\textbf{Overall performance:}
+	\begin{itemize}
+		\item The Black--Scholes model has been extensively tested empirically
+		\item It generally produces option prices close to observed market prices
+	\end{itemize}
+	
+	\vspace{0.4cm}
+	
+	\textbf{However: systematic deviations exist}
+	
+	\begin{itemize}
+		\item The most important issue concerns \textbf{volatility}
+		\item The model predicts:
+		\begin{itemize}
+			\item Implied volatility should be the same for all options
+			\item (same underlying asset and maturity)
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.4cm}
+	
+	\textbf{Empirical finding:}
+	\begin{itemize}
+		\item Implied volatility varies with the strike price
+	\end{itemize}
+	
+\end{frame}
+
+%------------------------------------------------
+\subsection{Implied Volatility}
+
+\begin{frame}{Implied Volatility}
+	\begin{itemize}
+		\item \textbf{Implied volatility} $\sigma_{imp}$ is the value of $\sigma$ that makes the model price equal the market price:
+		\[ C_{\text{BS}}(S_0,K,T,r,\sigma_{imp}) = C_{\text{market}}. \]
+	\end{itemize}
+	
+	\textbf{Volatility surface and smile/skew}
+	\begin{itemize}
+		\item Market-implied volatility varies by strike and maturity — the \emph{volatility surface}.
+		\item Short maturities often show a \emph{smile} (symmetric) or \emph{skew} (asymmetric) depending on market.
+		\item Causes: jumps, leverage effects, supply/demand for options, and model misspecification.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Example: Volatility surface on S\&P500 (15.01.2026)}
+	\includegraphics[width=\textwidth]{Images//vol_surface.pdf}
+\end{frame}
+
+\begin{frame}{The Volatility Smirk}
+	\begin{itemize}
+		\item Deep out-of-the-money puts have relatively high implied volatility
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	
+	\textbf{Economic explanation:}
+	\begin{itemize}
+		\item Markets price in the possibility of \textbf{crash risk}
+		\item Large downward jumps are more likely than in Black--Scholes
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	
+	\textbf{Implications:}
+	\begin{itemize}
+		\item OTM puts become more valuable than predicted
+		\item $\Rightarrow$ Higher implied volatility for low strikes
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	
+	\textbf{Historical evidence:}
+	\begin{itemize}
+		\item Before the \textbf{1987 market crash}: implied volatility curves were relatively flat
+		\item After the crash: persistent \textbf{downward-sloping smirk}
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	
+	\textbf{Black--Scholes misses}:
+	\begin{itemize}
+		\item Jump risk
+		\item Time-varying volatility
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{The VIX Index}
+	\begin{itemize}
+		\item The \textbf{VIX} (CBOE Volatility Index) measures the market’s
+		\textbf{expected volatility} of the S\&P 500 over the next 30 days.
+		\item It is constructed from \textbf{option prices}.
+		\item Specifically, the VIX aggregates \textbf{implied volatilities}
+		from a wide range of out-of-the-money S\&P 500 call and put options.
+		\item Higher option prices imply higher expected volatility and thus a higher VIX level.
+		\item The VIX is often interpreted as a measure of \textbf{market uncertainty} or “fear.”
+	\end{itemize}
+\end{frame}
+
+
+%------------------------------------------------
+\subsection{Greeks}
+
+\begin{frame}{Option Greeks}
+	Greeks measure sensitivity of option price to underlying parameters.
+	
+	\begin{itemize}
+		\item \textbf{Delta} ($\Delta$): sensitivity to stock price
+		\item \textbf{Gamma} ($\Gamma$): sensitivity of delta to stock price
+		\item \textbf{Vega} ($\nu$): sensitivity to volatility
+		\item \textbf{Theta} ($\Theta$): sensitivity to time decay
+		\item \textbf{Rho} ($\rho$): sensitivity to interest rate
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Delta}
+	\begin{block}{Definition}
+		\[
+		\Delta = \frac{\partial C}{\partial S} \quad \text{or} \quad \frac{\partial P}{\partial S}
+		\]
+		where $C$ is the call price, $P$ is the put price, and $S$ is the underlying asset price.
+	\end{block}
+	
+	\[
+	\Delta_{\text{call}} = \frac{\partial C}{\partial S} = N(d_1), 
+	\quad
+	\Delta_{\text{put}} = \frac{\partial P}{\partial S} = N(d_1) - 1
+	\]
+	
+	\[
+	\text{where } 
+	d_1 = \frac{\ln(S_0/K) + (r + \frac{1}{2}\sigma^2)T}{\sigma \sqrt{T}}
+	\]
+	
+	\begin{itemize}
+		\item Delta of a call: $0 \leq \Delta \leq 1$
+		\item Delta of a put: $-1 \leq \Delta \leq 0$
+	\end{itemize}
+	
+	\textbf{Example:} European call option: $S=100$, $K=100$, $r=5\%$, $\sigma=20\%$, $T=1$ year.  
+	From Black-Scholes: $\Delta_{call} \approx 0.636$.
+\end{frame}
+
+% -----------------------------
+\begin{frame}{Gamma}
+	\begin{block}{Definition}
+		\[
+		\Gamma = \frac{\partial^2 C}{\partial S^2} = \frac{\partial \Delta}{\partial S}
+		\]
+		Measures curvature of option price relative to underlying price.
+	\end{block}
+	
+	\[
+	\Gamma = \frac{\partial^2 C}{\partial S^2} = \frac{\partial^2 P}{\partial S^2} 
+	= \frac{N'(d_1)}{S \sigma \sqrt{T}}
+	\]
+	
+	\textbf{Example:} For the same call option, $\Gamma \approx 0.0187$.
+\end{frame}
+
+% -----------------------------
+\begin{frame}{Theta}
+	\begin{block}{Definition}
+		\[
+		\Theta = \frac{\partial C}{\partial t} \quad \text{or} \quad \frac{\partial P}{\partial t}
+		\]
+		Measures time decay (price decrease as option approaches maturity).
+	\end{block}
+	
+	\[
+	\Theta_{\text{call}} = \frac{\partial C}{\partial t} 
+	= -\frac{S N'(d_1)\sigma}{2\sqrt{T}} - r K e^{-rT} N(d_2)
+	\]
+	
+	\[
+	\Theta_{\text{put}} = \frac{\partial P}{\partial t} 
+	= -\frac{S N'(d_1)\sigma}{2\sqrt{T}} + r K e^{-rT} N(-d_2)
+	\]
+	
+	\textbf{Example:} Same call option and $d_2 = d_1 - \sigma \sqrt{T}$, $\Theta_{call} \approx -6.41$ (price decreases by \$6.41 per year per option).
+\end{frame}
+
+% -----------------------------
+\begin{frame}{Vega}
+	\begin{block}{Definition}
+		\[
+		\nu = \frac{\partial C}{\partial \sigma} = \frac{\partial P}{\partial \sigma}
+		\]
+		Measures sensitivity to volatility changes.
+	\end{block}
+	
+	\[
+	\nu = S \sqrt{T}\, N'(d_1)
+	\]
+	
+	\textbf{Example:} Same call option, $\nu \approx 37.5$ (price increases by \$37.5 for 1 unit change in volatility).
+\end{frame}
+
+% -----------------------------
+\begin{frame}{Rho}
+	\begin{block}{Definition}
+		\[
+		\rho = \frac{\partial C}{\partial r} \quad \text{or} \quad \frac{\partial P}{\partial r}
+		\]
+		Measures sensitivity to risk-free interest rate changes.
+	\end{block}
+	
+	\[
+	\rho_{\text{call}} = \frac{\partial C}{\partial r} = K T e^{-rT} N(d_2), 
+	\quad
+	\rho_{\text{put}} = \frac{\partial P}{\partial r} = - K T e^{-rT} N(-d_2)
+	\]
+	
+	\textbf{Example:} Same call option, $\rho_{call} \approx 53.07$ (price increases by \$53.07 if interest rate rises by 1\%).
+\end{frame}
+
+% -----------------------------
+\begin{frame}{Summary Table of Greeks}
+	\begin{center}
+		\begin{tabular}{l|c|c}
+			Greek & Definition & Interpretation \\
+			\hline
+			Delta & $\partial C / \partial S$ & Price sensitivity to $S$ \\
+			Gamma & $\partial^2 C / \partial S^2$ & Curvature of price \\
+			Theta & $\partial C / \partial t$ & Time decay \\
+			Vega & $\partial C / \partial \sigma$ & Volatility sensitivity \\
+			Rho & $\partial C / \partial r$ & Interest rate sensitivity
+		\end{tabular}
+	\end{center}
+\end{frame}
+
+
+\subsection{Basic Option Strategies}
+
+\begin{frame}{Protective Put}
+	\footnotesize
+	\textbf{Definition:} Buy a stock and a put on the same stock to protect against downside risk.
+	
+	\[
+	\text{Payoff at expiration } = S_T + \max(K - S_T, 0) - S_0 - P
+	\]
+	
+	Where:
+	\begin{itemize}
+		\item $S_T$ = stock price at expiration
+		\item $S_0$ = initial stock price
+		\item $K$ = strike price of put
+		\item $P$ = premium of put
+	\end{itemize}
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=0.8]
+			\draw[->] (0,0) -- (6,0) node[right]{$S_T$};
+			\draw[->] (0,0) -- (0,4) node[above]{Payoff};
+			\draw[thick,blue] (0,1) -- (2,1) -- (6,3); % protective put payoff
+			\draw[dashed] (0,0) -- (6,0);
+			\draw[dashed] (2,0) -- (2,1);
+			\node at (2,-0.3){$K$};
+		\end{tikzpicture}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Covered Call}
+	\textbf{Definition:} Own the stock and sell a call to earn premium income.
+	
+	\[
+	\text{Payoff at expiration } = S_T - \max(S_T - K, 0) - S_0 + C
+	\]
+	
+	Where $C$ = call premium received.
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=0.8]
+			\draw[->] (0,0) -- (6,0) node[right]{$S_T$};
+			\draw[->] (0,0) -- (0,4) node[above]{Payoff};
+			\draw[thick,green] (0,0) -- (3,3) -- (6,3); % covered call
+			\draw[dashed] (3,0) -- (3,3);
+			\node at (3,-0.3){$K$};
+		\end{tikzpicture}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Long Straddle}
+	\textbf{Definition:} Buy a call and a put with the same strike and expiration, betting on volatility.
+	\[
+	\text{Payoff at expiration } = \max(S_T - K, 0) + \max(K - S_T, 0) - (C + P)
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=0.8]
+			\draw[->] (0,0) -- (6,0) node[right]{$S_T$};
+			\draw[->] (0,0) -- (0,4) node[above]{Payoff};
+			\draw[thick,red] (0,3) -- (3,0) -- (6,3); % straddle
+			\draw[dashed] (3,0) -- (3,0);
+			\node at (3,-0.3){$K$};
+		\end{tikzpicture}
+	\end{center}	
+\end{frame}
+
+\begin{frame}{Long Strangle}
+	\textbf{Definition:} Buy a call and a put with different strikes ($K_1 < K_2$) and same expiration to profit from big moves.
+	\[
+	\text{Payoff at expiration } = \max(K_{put} - S_T,0) + \max(S_T - K_{call},0) - (P + C)
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=0.8]
+			\draw[->] (0,0) -- (7,0) node[right]{$S_T$};
+			\draw[->] (0,0) -- (0,4) node[above]{Payoff};
+			\draw[thick,orange] (0,2) -- (2,0) -- (5,0) -- (7,2); % strangle
+			\draw[dashed] (2,0) -- (2,0);
+			\draw[dashed] (5,0) -- (5,0);
+			\node at (2,-0.3){$K_{put}$};
+			\node at (5,-0.3){$K_{call}$};
+		\end{tikzpicture}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Collar}
+	\textbf{Definition:} Hold a stock, buy a protective put, sell a call. Limits downside and upside.
+	\[
+	\text{Payoff at expiration } =
+	\begin{aligned}[t]
+		& S_T - S_0 \\
+		& + \max(K_{\text{put}} - S_T, 0) \\
+		& - \max(S_T - K_{\text{call}}, 0) \\
+		& + (C - P)
+	\end{aligned}
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}[scale=0.8]
+			\draw[->] (0,0) -- (7,0) node[right]{$S_T$};
+			\draw[->] (0,0) -- (0,4) node[above]{Payoff};
+			\draw[thick,purple] (0,1) -- (2,1) -- (5,3) -- (7,3); % collar
+			\draw[dashed] (2,0) -- (2,1);
+			\draw[dashed] (5,0) -- (5,3);
+			\node at (2,-0.3){$K_{\text{put}}$};
+			\node at (5,-0.3){$K_{\text{call}}$};
+		\end{tikzpicture}
+	\end{center}
+\end{frame}
+
+
+
+

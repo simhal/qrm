@@ -1,0 +1,1317 @@
+
+\subsection{Motivation}
+
+\begin{frame}{What is Credit Risk?}
+	\begin{itemize}
+		\item Credit risk is the risk that a borrower fails to meet contractual obligations
+		\item Applies to:
+		\begin{itemize}
+			\item corporations (bonds, loans)
+			\item sovereigns (government debt)
+			\item households (mortgages, consumer credit)
+		\end{itemize}
+		\item Key feature: asymmetric payoff (limited upside, large downside)
+		\item How do we price default risk?
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Why Credit Risk Matters}
+	\begin{itemize}
+		\item Credit markets are larger than equity markets globally
+		\item Core to:
+		\begin{itemize}
+			\item banking (loan books)
+			\item insurance (credit guarantees)
+			\item asset management (fixed income portfolios)
+		\end{itemize}
+		\item Major driver of financial crises
+		\item Direct link to macroeconomy and business cycles
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Types of Credit Risk}
+	\begin{itemize}
+		\item \textbf{Default risk:} borrower cannot repay principal or interest
+		\item \textbf{Migration risk:} deterioration in credit quality (rating downgrade)
+		\item \textbf{Spread risk:} market repricing of credit risk (spread widening)
+	\end{itemize}
+	Important: even without default, investors can incur large losses
+\end{frame}
+
+
+\subsection{Credit Risk Measurement}
+
+\begin{frame}{Credit Risk Metrics}
+	\begin{itemize}
+		\item \textbf{PD:} probability of default
+		\item \textbf{LGD:} loss given default
+		\item \textbf{EAD:} exposure at default
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	
+	\[
+	EL = PD \times LGD \times EAD
+	\]
+	
+	\vspace{0.3cm}
+	Expected loss is the first building block of credit pricing.
+	\vspace{0.3cm}
+	
+	\textbf{Recovery}:
+	\begin{itemize}
+		\item Recovery = fraction recovered after default
+		\item LGD = $1 - \text{Recovery}$
+		\item Stylized facts:
+		\begin{itemize}
+			\item higher for secured debt
+			\item procyclical (lower in recessions)
+			\item large cross-sectional variation
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{From Expected Loss to Market Prices}
+	\begin{itemize}
+		\item Credit spreads reflect more than expected loss
+		\item Decomposition:
+	\end{itemize}
+	
+	\[
+	\text{Spread} \approx \text{Expected Loss} + \text{Risk Premium} + \text{Liquidity Premium}
+	\]
+	
+	\begin{itemize}
+		\item Markets are forward-looking and risk-adjusted
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Historical Credit Spreads}
+	\includegraphics[width=\textwidth]{8_CreditRisk/CreditSpreads.pdf}
+\end{frame}
+
+\subsection{Credit Rating Agencies}
+
+%------------------------------------------------
+\begin{frame}{Credit Rating Agencies}
+	\begin{itemize}
+		\item Key institutions:
+		\begin{itemize}
+			\item Moody’s
+			\item S\&P Global Ratings
+			\item Fitch Ratings
+		\end{itemize}
+		\item Provide standardized assessments of creditworthiness
+		\item Ratings summarize complex information into a simple scale
+	\end{itemize}
+	\vspace{0.5cm}
+	\textbf{Purpose of Ratings}
+	\begin{itemize}
+		\item Reduce information asymmetry
+		\item Facilitate investment decisions
+		\item Provide benchmarks for:
+		\begin{itemize}
+			\item regulation (e.g. capital requirements)
+			\item portfolio mandates
+		\end{itemize}
+		\item Widely used despite known limitations
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Credit Ratings}
+	\textbf{Rating Scale}
+	\begin{itemize}
+		\item Typical scale:
+		\begin{itemize}
+			\item Investment grade: AAA, AA, A, BBB
+			\item High yield: BB, B, CCC, CC, C, D
+		\end{itemize}
+		\item Ordinal ranking (not linear)
+		\item Reflects relative default risk over medium horizon
+	\end{itemize}
+	\vspace{0.5cm}
+	\textbf{Rating Assignments}
+	\begin{itemize}
+		\item Combination of:
+		\begin{itemize}
+			\item quantitative metrics (leverage, coverage ratios)
+			\item qualitative assessment (management, industry outlook)
+		\end{itemize}
+		\item Through-the-cycle perspective:
+		\begin{itemize}
+			\item less sensitive to short-term fluctuations
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Criticism of Rating Agencies}
+	\begin{itemize}
+		\item Ratings are:
+		\begin{itemize}
+			\item lagging indicators
+			\item slow to adjust in crises
+		\end{itemize}
+		\item Conflicts of interest (issuer-pays model)
+		\item Failed to predict major crises (e.g. structured products pre-2008)
+	\end{itemize}
+\end{frame}
+
+\subsection{Credit Default Swap}
+
+\begin{frame}{Basic Structure of a Credit Default Swap (CDS)}
+	
+	\begin{tikzpicture}[
+		scale=0.8,
+		transform shape,
+		>=Latex,
+		node distance=5cm,
+		every node/.style={font=\small},
+		entity/.style={
+			draw,
+			rounded corners,
+			minimum width=3.2cm,
+			minimum height=1.2cm,
+			align=center
+		}
+		]
+		
+		% Nodes
+		\node[entity] (buyer) {Protection Buyer};
+		\node[entity, right=of buyer] (seller) {Protection Seller};
+		\node[entity, below=2.5cm of seller] (reference) {Reference Entity};
+		
+		% Premium leg
+		\draw[->, thick]
+		(buyer) --
+		node[above] {Periodic CDS Spread Payments}
+		(seller);
+		
+		% Protection leg
+		\draw[<-, thick]
+		([yshift=-0.25cm]buyer.east) -|
+		node[pos=0.35, below, align=center]
+		{Default Payment\\upon Credit Event}
+		([yshift=-0.25cm]seller.west);
+		
+		% Reference entity connection
+		\draw[dashed, thick]
+		(seller) --
+		node[right] {Reference Obligation}
+		(reference);
+		
+		\draw[dashed, thick]
+		(buyer) --
+		node[left] {Exposure to Credit Risk}
+		(reference);
+		
+	\end{tikzpicture}
+	
+	\vspace{0.5cm}
+	
+	\begin{itemize}
+		\item The protection buyer pays a periodic CDS spread to the protection seller.
+		\item Upon a credit event, the protection seller compensates the buyer.
+		\item The reference entity underlies the CDS contract.
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Credit Events in a CDS}
+	\begin{block}{}
+		\begin{itemize}
+			\item \textbf{Bankruptcy}
+			\begin{itemize}
+				\item Insolvency, liquidation, or bankruptcy filing of the reference entity
+			\end{itemize}
+			
+			\item \textbf{Failure to Pay}
+			\begin{itemize}
+				\item Missed interest or principal payments above a contractual threshold
+			\end{itemize}
+			
+			\item \textbf{Restructuring}
+			\begin{itemize}
+				\item Adverse changes to debt terms:
+				\begin{itemize}
+					\item reduction in principal or interest
+					\item postponement of payments
+					\item subordination of debt
+					\item payment in weaker currency
+				\end{itemize}
+			\end{itemize}
+		\end{itemize}
+	\end{block}
+\end{frame}
+
+\begin{frame}{Basis Risk in CDS Hedging}
+	\begin{block}{}
+		A CDS does not perfectly hedge every bond issued by the same entity.
+		This mismatch is known as:
+		\[
+		\textbf{Basis Risk}
+		\]
+	\end{block}
+	
+	\vspace{0.2cm}
+	
+	\begin{itemize}
+		\item Different bonds may have:
+		\begin{itemize}
+			\item different seniority,
+			\item collateralization,
+			\item maturities,
+			\item covenants,
+			\item guarantees.
+		\end{itemize}
+		
+		\item Some bonds may suffer smaller losses during a credit event.
+		
+		\item Nevertheless, market prices across the issuer's capital structure often decline substantially after default or restructuring.
+	\end{itemize}
+\end{frame}
+
+\subsection{Historical Context: The Global Financial Crisis}
+
+\begin{frame}{The Global Financial Crisis (2007--2009)}
+	
+	\begin{block}{}
+		The Global Financial Crisis (GFC) emerged from:
+		\begin{itemize}
+			\item excessive household borrowing,
+			\item rapid housing price growth,
+			\item complex structured credit products,
+			\item excessive leverage in financial institutions,
+			\item and failures in risk management and regulation.
+		\end{itemize}
+	\end{block}
+	
+	\vspace{0.3cm}
+	
+	\begin{center}
+		\[
+		\text{Housing Boom} \rightarrow \text{Credit Expansion} \rightarrow \text{Structured Finance}
+		\]
+		\[
+		\rightarrow \text{Financial Fragility} \rightarrow \text{Systemic Crisis}
+		\]
+	\end{center}
+	
+\end{frame}
+
+
+
+\begin{frame}{Housing Boom and Household Borrowing}
+	
+	\begin{itemize}
+		\item After the 2001 recession, interest rates remained very low.
+		
+		\item Cheap credit fueled a rapid increase in house prices.
+		
+		\item Households increasingly borrowed through:
+		\begin{itemize}
+			\item subprime mortgages,
+			\item adjustable-rate mortgages (ARMs),
+			\item high loan-to-value loans.
+		\end{itemize}
+		
+		\item Many borrowers relied on continuously rising house prices.
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{alertblock}{Vulnerability}
+		If house prices stop rising (= collateral value), refinancing becomes difficult and defaults increase.
+	\end{alertblock}
+	
+\end{frame}
+
+
+
+\begin{frame}{Securitization and Structured Credit Products}
+	
+	\small
+	
+	\begin{itemize}
+		\item Banks increasingly followed the:
+		\[
+		\text{Originate} \rightarrow \text{Securitize} \rightarrow \text{Sell}
+		\]
+		business model.
+		
+		\item Mortgages were pooled into:
+		\begin{itemize}
+			\item Mortgage-Backed Securities (MBS),
+			\item Collateralized Debt Obligations (CDOs).
+		\end{itemize}
+		
+		\item Cash flows were divided into tranches:
+		\begin{itemize}
+			\item senior,
+			\item mezzanine,
+			\item equity.
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{block}{Belief Before the Crisis}
+		Senior tranches were considered very safe because junior tranches absorbed initial losses.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Waterfall Structure of MBS / CDOs}
+	
+	\centering
+	\vspace{0.2cm}
+	
+	\begin{tikzpicture}[
+		>=Latex,
+		scale=0.6,
+		node distance=1.0cm,
+		every node/.style={font=\small},
+		box/.style={draw, rounded corners, align=center, minimum width=3.2cm, minimum height=0.9cm},
+		pool/.style={draw, thick, fill=gray!10, align=center, minimum width=3.8cm, minimum height=1.2cm},
+		tranche/.style={draw, rounded corners, align=center, minimum width=3.6cm, minimum height=0.9cm}
+		]
+		
+		% Pool of mortgages
+		\node[pool] (pool) {Pool of Mortgages};
+		
+		% Structure
+		\node[box, left=1.2cm of pool] (mbs) {MBS / CDO Structure};
+		
+		% Tranches (waterfall)
+		\node[tranche, below=0.3cm of mbs] (senior) {Senior Tranche\\(AAA)};
+		\node[tranche, below=0.3cm of senior] (mezz) {Mezzanine Tranche\\(BBB--AA)};
+		\node[tranche, below=0.3cm of mezz] (equity) {Equity / First Loss\\(Unrated)};
+		
+		% Arrows from pool to structure
+		\draw[->, thick] (pool) -- (mbs);
+		
+		% Split into tranches
+		\draw[->, thick] (mbs.south) -- (senior.north);
+		\draw[->, thick] (senior.south) -- (mezz.north);
+		\draw[->, thick] (mezz.south) -- (equity.north);
+		
+		% Waterfall interpretation arrows
+		\draw[decorate, decoration={brace, amplitude=6pt}, thick]
+		([xshift=1.2cm]senior.east) -- 
+		([xshift=1.2cm]equity.east)
+		node[midway, right=8pt] {Losses flow bottom-up};
+		
+	\end{tikzpicture}
+	
+	\vspace{0.3cm}
+	\small
+	\begin{itemize}
+		\item Mortgages are pooled into structured credit vehicles (MBS/CDOs).
+		\item Cash flows follow a \textbf{waterfall}: senior tranches are paid first.
+		\item Losses are absorbed in reverse order: equity, mezzanine, senior.
+		\item The correlation of defaults plays a major role in pricing MBS/CDOs.
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Role of Credit Rating Agencies}
+	
+	\small
+	
+	\begin{itemize}
+		\item Rating agencies assigned many structured products:
+		\[
+		\textbf{AAA ratings}
+		\]
+		
+		\item Models underestimated:
+		\begin{itemize}
+			\item correlated mortgage defaults,
+			\item nationwide housing declines,
+			\item systemic risk.
+		\end{itemize}
+		
+		\item Agencies were paid by product issuers:
+		\[
+		\text{Potential conflict of interest}
+		\]
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{alertblock}{Consequence}
+		Risky mortgage exposure appeared much safer than it actually was.
+	\end{alertblock}
+	
+\end{frame}
+
+\begin{frame}{Investment Banks and Leverage}
+	
+	\small
+	
+	\begin{itemize}
+		\item Investment banks accumulated large positions in:
+		\begin{itemize}
+			\item MBS,
+			\item CDOs,
+			\item structured credit products.
+		\end{itemize}
+		
+		\item Positions were financed using short-term borrowing.
+		
+		\item Leverage ratios often exceeded:
+		\[
+		30:1
+		\]
+	\end{itemize}
+	
+	\vspace{0.1cm}
+	
+	\begin{block}{Implication}
+		A small decline in asset values could wipe out bank equity capital.
+	\end{block}	
+\end{frame}
+
+\begin{frame}{Credit Default Swaps and Insurers}
+	
+	\small
+	
+	\begin{itemize}
+		\item Credit Default Swaps (CDS) were used to:
+		\begin{itemize}
+			\item hedge credit risk,
+			\item speculate on defaults,
+			\item create synthetic exposure.
+		\end{itemize}
+		
+		\item Insurers such as AIG sold large amounts of CDS protection.
+		
+		\item CDS sellers collected premiums but often held insufficient capital for systemic defaults.
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{alertblock}{Problem}
+		The financial system became highly interconnected through derivatives exposures.
+	\end{alertblock}
+	
+\end{frame}
+
+\begin{frame}{Basic Structure of a Credit Default Swap (CDS)}
+	
+	\begin{tikzpicture}[
+		scale=0.8,
+		transform shape,
+		>=Latex,
+		node distance=5cm,
+		every node/.style={font=\small},
+		entity/.style={
+			draw,
+			rounded corners,
+			minimum width=3.2cm,
+			minimum height=1.2cm,
+			align=center
+		}
+		]
+		
+		% Nodes
+		\node[entity] (buyer) {Protection Buyer};
+		\node[entity, right=of buyer] (seller) {Protection Seller};
+		\node[entity, below=2.5cm of seller] (reference) {Reference Entity};
+		
+		% Premium leg
+		\draw[->, thick]
+		(buyer) --
+		node[above] {Periodic CDS Spread Payments}
+		(seller);
+		
+		% Protection leg
+		\draw[<-, thick]
+		([yshift=-0.25cm]buyer.east) -|
+		node[pos=0.35, below, align=center]
+		{Default Payment\\upon Credit Event}
+		([yshift=-0.25cm]seller.west);
+		
+		% Reference entity connection
+		\draw[dashed, thick]
+		(seller) --
+		node[right] {Reference Obligation}
+		(reference);
+		
+		\draw[dashed, thick]
+		(buyer) --
+		node[left] {Exposure to Credit Risk}
+		(reference);
+		
+	\end{tikzpicture}
+	
+	\vspace{0.5cm}
+	
+	\begin{itemize}
+		\item The protection buyer pays a periodic CDS spread to the protection seller.
+		\item Upon a credit event, the protection seller compensates the buyer.
+		\item The reference entity underlies the CDS contract.
+	\end{itemize}
+	
+\end{frame}
+
+\begin{frame}{Housing Market Collapse}
+	
+	\small
+	
+	\begin{itemize}
+		\item Around 2006--2007, US housing prices stopped rising.
+		
+		\item Mortgage delinquencies and defaults increased sharply.
+		
+		\item Correlated defaults caused severe losses in:
+		\begin{itemize}
+			\item MBS,
+			\item CDOs,
+			\item structured credit portfolios.
+		\end{itemize}
+		
+		\item Investors lost confidence in structured products.
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{block}{Result}
+		Liquidity in credit markets disappeared and funding markets froze.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Banking Panic and Institutional Failures}
+	
+	\small
+	
+	\begin{itemize}
+		\item Financial institutions became uncertain about each other's solvency.
+		
+		\item Repo and interbank funding markets froze.
+		
+		\item Major institutions failed or required rescue:
+		\begin{itemize}
+			\item Bear Stearns,
+			\item Lehman Brothers,
+			\item AIG,
+			\item Fannie Mae and Freddie Mac.
+		\end{itemize}
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{alertblock}{Lehman Bankruptcy}
+		Lehman's collapse triggered global panic and severe counterparty risk concerns.
+	\end{alertblock}
+	
+\end{frame}
+
+
+
+\begin{frame}{Government and Central Bank Response}
+	
+	\small
+	
+	\begin{itemize}
+		\item Central banks:
+		\begin{itemize}
+			\item cut interest rates,
+			\item provided emergency liquidity,
+			\item introduced quantitative easing.
+		\end{itemize}
+		
+		\item Governments:
+		\begin{itemize}
+			\item recapitalized banks,
+			\item guaranteed deposits,
+			\item supported money markets,
+			\item purchased troubled assets.
+		\end{itemize}
+		
+		\item Example:
+		\[
+		\text{TARP (Troubled Asset Relief Program)}
+		\]
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{block}{Goal}
+		Prevent collapse of the global financial system.
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Main Lessons from the Crisis}
+	
+	\small
+	
+	\begin{itemize}
+		\item Excessive leverage creates systemic fragility.
+		
+		\item Correlation risk is crucial during stress periods.
+		
+		\item Liquidity can disappear suddenly in crises.
+		
+		\item Incentives matter throughout the financial system.
+	\end{itemize}
+	
+	\vspace{0.3cm}
+	
+	\begin{center}
+		\begin{tabular}{ll}
+			\textbf{Participant} & \textbf{Main Problem} \\
+			\hline
+			Households & Over-borrowing \\
+			Mortgage originators & Weak screening \\
+			Investment banks & Excessive leverage \\
+			Rating agencies & Inflated ratings \\
+			CDS sellers/insurers & Underestimated tail risk \\
+			Regulators & Insufficient oversight \\
+		\end{tabular}
+	\end{center}
+	
+\end{frame}
+
+
+%------------------------------------------------
+\begin{frame}{Further Historical Observations}
+	\begin{itemize}
+		\item Credit crises are recurring:
+		\begin{itemize}
+			\item corporate defaults (e.g. Enron, WorldCom)
+			\item sovereign defaults (e.g. Argentina)
+			\item systemic crises (e.g. 2008 financial crisis)
+		\end{itemize}
+		\item Common patterns:
+		\begin{itemize}
+			\item excessive leverage
+			\item underestimation of correlation
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\subsection{The Merton Model}
+
+\begin{frame}{Overview}
+	The Merton (1974) model is a structural credit risk model where:
+	\begin{itemize}
+		\item A firm's equity is treated as a call option on its assets
+		\item Default occurs when asset value falls below debt at maturity
+		\item Pricing is based on Black-Scholes option theory
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Model Setup}
+	Let:
+	\begin{itemize}
+		\item $V_t$: firm value (assets)
+		\item $D$: face value of debt due at time $T$
+		\item $E_t$: equity value
+	\end{itemize}
+	
+	Firm value follows a geometric Brownian motion:
+	\[
+	dV_t = \mu V_t dt + \sigma V_t dW_t
+	\]
+\end{frame}
+
+\begin{frame}{Merton Model: Intuition via Asset Dynamics}
+	
+	\centering
+	
+	\begin{tikzpicture}[scale=1.1, >=Latex]
+		
+		% Axes
+		\draw[->] (0,0) -- (6,0) node[right] {Time $t$};
+		\draw[->] (0,0) -- (0,4.5) node[above] {Firm value $V_t$};
+		
+		% Sample asset paths
+		\draw[thick, blue] (0,2.5) .. controls (1,3.8) and (2,3.2) .. (3,3.6)
+		.. controls (4,4.0) and (5,3.7) .. (5.5,4.1);
+		
+		\draw[thick, blue] (0,2.5) .. controls (1,2.0) and (2,2.2) .. (3,1.8)
+		.. controls (4,1.3) and (5,1.0) .. (5.5,0.8);
+		
+		\draw[thick, blue] (0,2.5) .. controls (1,2.2) and (2,1.6) .. (3,1.3)
+		.. controls (4,1.0) and (5,0.6) .. (5.5,0.4);
+		
+		% Highlight default region
+		\fill[red!10] (0,0) rectangle (5.5,1.2);
+		\node[red] at (4.2,0.6) {Default region};
+		
+		% Annotation: equity payoff
+		\node[align=left] at (3.8,4.5) {
+			Equity payoff: \\
+			$E_T = \max(V_T - D, 0)$
+		};
+		
+		%% Arrow showing option interpretation
+		%\draw[->, thick] (3.5,3.9) -- (3.5,3.0);
+		
+		% Default barrier (debt face value)
+		\draw[dashed, red, thick] (0,1.2) -- (5.5,1.2);
+		\node[red] at (6.2,1.4) {$D$ (Debt at maturity)};
+	\end{tikzpicture}
+	
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Capital Structure}
+	At maturity $T$:
+	\begin{itemize}
+		\item If $V_T \ge D$: debt is repaid, equity holders receive $V_T - D$
+		\item If $V_T < D$: default occurs, equity is worthless
+	\end{itemize}
+	
+	Thus equity payoff is:
+	\[
+	E_T = \max(V_T - D, 0)
+	\]
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Option Interpretation}
+	Equity is a European call option on firm value with:
+	\begin{itemize}
+		\item Underlying: $V_T$
+		\item Strike: $D$
+		\item Maturity: $T$
+	\end{itemize}
+	
+	Therefore:
+	\[
+	E_0 = C(V_0, D, T, r, \sigma)
+	\]
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Equity Valuation (Black-Scholes Form)}
+	\[
+	E_0 = V_0 N(d_1) - D e^{-rT} N(d_2)
+	\]
+	
+	where:
+	\[
+	d_1 = \frac{\ln(V_0/D) + (r + \frac{1}{2}\sigma^2)T}{\sigma \sqrt{T}}, 
+	\quad
+	d_2 = d_1 - \sigma \sqrt{T}
+	\]
+	
+	and $N(\cdot)$ is the standard normal CDF.
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Default Probability}
+	Default occurs if $V_T < D$.
+	
+	Under risk-neutral measure:
+	\[
+	\mathbb{P}(V_T < D) = N(-d_2)
+	\]
+	
+	This is the model-implied probability of default.
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Credit Spread Intuition}
+	Credit risk arises because:
+	\begin{itemize}
+		\item Debt is risky: repayment depends on $V_T$
+		\item Risky debt = risk-free bond - put option on assets
+	\end{itemize}
+	
+	Debt value:
+	\[
+	B_0 = D e^{-rT} - \text{Put}(V_0, D, T, \sigma)
+	\]
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Key Assumptions}
+	\begin{itemize}
+		\item Frictionless markets (no taxes, bankruptcy costs)
+		\item Constant interest rate $r$
+		\item Lognormal asset dynamics
+		\item Single debt maturity
+		\item Default only at maturity (no early default)
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Limitations}
+	\begin{itemize}
+		\item Cannot capture short-term default events
+		\item Unrealistic capital structure (single zero-coupon debt)
+		\item Empirical default probabilities often misestimated
+		\item Extensions: Black-Cox model (first-passage default)
+	\end{itemize}
+\end{frame}
+
+\subsection{Reduced-Form Models}
+
+\begin{frame}{Why Reduced-Form Models?}
+	\begin{itemize}
+		\item \textbf{Structural model}:  explicitly models the underlying economic mechanism,
+		\item \textbf{Reduced-form model}: models the observable outcome directly.
+	\end{itemize}	
+	
+	\begin{itemize}
+		\item Merton: economically intuitive but hard to calibrate (structural model)
+		\item Markets require flexible pricing of default timing
+		\item Solution: model default as exogenous process (reduced-form model)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Intensity-Based Default}
+	\[
+	\mathbb{P}(\tau \in [t,t+dt]) = \lambda_t dt
+	\]
+	
+	\begin{itemize}
+		\item $\lambda_t$: hazard rate (default intensity)
+		\item Default is a stochastic event
+		\item Survival probability: \[
+		\mathbb{P}(\tau > T) = e^{-\int_0^T \lambda_t dt}
+		\]
+	\end{itemize}
+	
+	\vspace{0.2cm}
+	\textbf{Survival-Based Pricing:}
+	\begin{itemize}
+		\item Pricing incorporates survival probability:
+	\end{itemize}
+	
+	\[
+	P = \mathbb{E}\left[e^{-\int_0^T (r + \lambda_t)dt}\right]
+	\]
+	
+	\begin{itemize}
+		\item Credit spreads reflect hazard rate + recovery
+	\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}{Structural vs Reduced-Form}
+	\begin{tabular}{l|l}
+		Structural & Reduced Form \\
+		\hline
+		Firm value driven & Exogenous default time \\
+		Economic mechanism & Statistical process \\
+		Hard to calibrate & Market consistent \\
+	\end{tabular}
+\end{frame}
+
+\begin{comment}
+	
+	%------------------------------------------------
+	\begin{frame}{Credit Markets Overview}
+		\begin{itemize}
+			\item Main instruments:
+			\begin{itemize}
+				\item corporate bonds
+				\item bank loans
+				\item sovereign debt
+			\end{itemize}
+			\item Key differences:
+			\begin{itemize}
+				\item liquidity
+				\item covenant structure
+				\item seniority
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Corporate Bonds}
+		\begin{itemize}
+			\item Issued by firms to raise capital
+			\item Fixed or floating coupons
+			\item Seniority structure:
+			\begin{itemize}
+				\item senior secured
+				\item senior unsecured
+				\item subordinated
+			\end{itemize}
+			\item Prices reflect credit risk and interest rate risk
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Loans vs Bonds}
+		\begin{itemize}
+			\item Bank loans:
+			\begin{itemize}
+				\item typically floating rate
+				\item more restrictive covenants
+				\item higher recovery rates
+			\end{itemize}
+			\item Bonds:
+			\begin{itemize}
+				\item more liquid
+				\item traded in secondary markets
+			\end{itemize}
+			\item Important for capital structure analysis
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Sovereign Debt}
+		\begin{itemize}
+			\item Issued by governments
+			\item Default mechanisms differ:
+			\begin{itemize}
+				\item restructuring rather than liquidation
+			\end{itemize}
+			\item Key risks:
+			\begin{itemize}
+				\item fiscal sustainability
+				\item political risk
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Summary}
+		\begin{itemize}
+			\item Credit risk has multiple dimensions:
+			\begin{itemize}
+				\item default, migration, spread
+			\end{itemize}
+			\item Key building blocks:
+			\begin{itemize}
+				\item PD, LGD, EAD
+			\end{itemize}
+			\item Strong empirical regularities:
+			\begin{itemize}
+				\item cyclicality
+				\item correlation across firms
+			\end{itemize}
+			\item Foundation for pricing and risk management
+		\end{itemize}
+	\end{frame}
+	
+\end{comment}
+
+\begin{comment}
+	%------------------------------------------------
+	\begin{frame}{Rating Transitions}
+		\begin{itemize}
+			\item Credit quality evolves over time
+			\item Firms migrate between rating categories
+			\item Possible outcomes:
+			\begin{itemize}
+				\item upgrade
+				\item downgrade
+				\item default
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Transition Matrices}
+		\begin{itemize}
+			\item Define probabilities:
+			\[
+			P_{ij} = \Pr(\text{rating } i \rightarrow j \text{ in one period})
+			\]
+			\item Rows sum to 1
+			\item Estimated from historical data
+			\item Key tool for multi-period risk analysis
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Example Transition Matrix}
+		\begin{itemize}
+			\item Stylized structure:
+			\begin{itemize}
+				\item High probability on diagonal (ratings persistence)
+				\item Higher downgrade probability for lower ratings
+				\item Default probability increases as rating worsens
+			\end{itemize}
+			\item Reflects inertia in credit quality
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Markov Chain Interpretation}
+		\begin{itemize}
+			\item Ratings modeled as a Markov process:
+			\[
+			\Pr(R_{t+1} \mid R_t, R_{t-1}, \dots) = \Pr(R_{t+1} \mid R_t)
+			\]
+			\item Enables:
+			\begin{itemize}
+				\item multi-period forecasts via matrix powers
+				\item simulation of rating paths
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{From Ratings to Default Probabilities}
+		\begin{itemize}
+			\item Each rating associated with empirical PD
+			\item Example:
+			\begin{itemize}
+				\item AAA: very low PD
+				\item BB: moderate PD
+				\item CCC: high PD
+			\end{itemize}
+			\item Based on historical default frequencies
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Cumulative Default Probabilities}
+		\begin{itemize}
+			\item Multi-year PDs increase with horizon
+			\item Derived from:
+			\begin{itemize}
+				\item transition matrices
+				\item survival analysis
+			\end{itemize}
+			\item Important for pricing long-term credit instruments
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Limitations of Rating-Based PDs}
+		\begin{itemize}
+			\item Coarse classification (loss of information)
+			\item Ratings change infrequently
+			\item Do not capture market conditions in real time
+			\item Ignore firm-specific dynamics within rating class
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Market-Implied Default Probabilities}
+		\begin{itemize}
+			\item Extracted from prices:
+			\begin{itemize}
+				\item corporate bond spreads
+				\item CDS spreads
+			\end{itemize}
+			\item Reflect:
+			\begin{itemize}
+				\item forward-looking expectations
+				\item risk premia
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Historical vs Market-Implied PD}
+		\begin{itemize}
+			\item Historical PD:
+			\begin{itemize}
+				\item backward-looking
+				\item average over long samples
+			\end{itemize}
+			\item Market-implied PD:
+			\begin{itemize}
+				\item forward-looking
+				\item includes risk premia and liquidity effects
+			\end{itemize}
+			\item Typically: implied PD $>$ historical PD
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Economic Interpretation}
+		\begin{itemize}
+			\item Difference reflects:
+			\begin{itemize}
+				\item compensation for systematic risk
+				\item tail risk concerns
+				\item market frictions
+			\end{itemize}
+			\item Important for:
+			\begin{itemize}
+				\item pricing
+				\item risk management
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Summary}
+		\begin{itemize}
+			\item Ratings provide a simple measure of credit risk
+			\item Transition matrices model rating dynamics
+			\item Ratings can be mapped to default probabilities
+			\item Market prices provide forward-looking risk measures
+			\item Both perspectives are essential and complementary
+		\end{itemize}
+	\end{frame}
+\end{comment}
+
+\begin{comment}
+	\begin{frame}{Overview}
+		\begin{itemize}
+			\item Credit risk derived from firm's balance sheet
+			\item Default occurs when assets insufficient to repay debt
+			\item Key idea: link equity, debt, and firm value
+			\item Main models:
+			\begin{itemize}
+				\item Merton (1974)
+				\item Black-Cox (1976)
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Firm Value Approach}
+		\begin{itemize}
+			\item Firm value $V_t$ follows stochastic process
+			\item Capital structure:
+			\begin{itemize}
+				\item equity
+				\item debt with face value $D$
+			\end{itemize}
+			\item Default driven by asset dynamics
+			\item Economic intuition: insolvency triggers default
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Merton Model Setup}
+		\begin{itemize}
+			\item Asset dynamics:
+			\[
+			dV_t = \mu V_t dt + \sigma V_t dW_t
+			\]
+			\item Single zero-coupon debt maturing at $T$
+			\item Default only at maturity if $V_T < D$
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Equity as an Option}
+		\[
+		E = \max(V_T - D, 0)
+		\]
+		\begin{itemize}
+			\item Equity = call option on firm value
+			\item Strike price = debt level $D$
+			\item Limited liability feature
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Debt Valuation}
+		\begin{itemize}
+			\item Debt payoff:
+			\[
+			\min(V_T, D)
+			\]
+			\item Equivalent to:
+			\begin{itemize}
+				\item risk-free bond
+				\item minus put option
+			\end{itemize}
+			\item Credit risk priced via option framework
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Default Probability}
+		\begin{itemize}
+			\item Driven by distance-to-default:
+			\[
+			DD = \frac{\ln(V/D) + (r - \sigma^2/2)T}{\sigma \sqrt{T}}
+			\]
+			\item Risk-neutral PD:
+			\[
+			PD = \Phi(-DD)
+			\]
+			\item Intuition: leverage and volatility increase default risk
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Default as Barrier Event}
+		\begin{itemize}
+			\item Merton: default only at maturity
+			\item More realistic: default can occur anytime
+			\item Barrier models:
+			\begin{itemize}
+				\item default when $V_t \leq B$
+			\end{itemize}
+			\item Captures early default risk
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Black-Cox Model}
+		\begin{itemize}
+			\item Introduces default barrier $B_t$
+			\item Default time:
+			\[
+			\tau = \inf \{t : V_t \leq B_t \}
+			\]
+			\item Allows:
+			\begin{itemize}
+				\item continuous monitoring
+				\item time-varying default boundary
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Endogenous Default}
+		\begin{itemize}
+			\item Default decision made by equity holders
+			\item Trade-off:
+			\begin{itemize}
+				\item continue vs default strategically
+			\end{itemize}
+			\item Depends on:
+			\begin{itemize}
+				\item firm value
+				\item debt structure
+			\end{itemize}
+			\item Leads to optimal default boundary
+		\end{itemize}
+	\end{frame}
+	
+	%------------------------------------------------
+	\begin{frame}{Calibration and Limitations}
+		\begin{itemize}
+			\item Calibration challenges:
+			\begin{itemize}
+				\item unobservable firm value
+				\item parameter instability
+			\end{itemize}
+			\item Limitations:
+			\begin{itemize}
+				\item poor short-term spread fit
+				\item simplistic capital structure
+			\end{itemize}
+			\item Strength: strong economic intuition
+		\end{itemize}
+	\end{frame}
+\end{comment}
+
+

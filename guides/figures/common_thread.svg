@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" font-family="Segoe UI, system-ui, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52514e"/>
+    </marker>
+  </defs>
+  <rect width="760" height="210" fill="#ffffff"/>
+  <!-- boxes -->
+  <rect x="10" y="40" width="200" height="96" rx="3" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="110" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Risk factor change</text>
+  <text x="110" y="92" text-anchor="middle" font-size="14" fill="#1b1b1a" font-style="italic">X(t+1)</text>
+  <text x="110" y="116" text-anchor="middle" font-size="12" fill="#52514e">yields, FX rates, index, spreads</text>
+
+  <rect x="280" y="40" width="200" height="96" rx="3" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="380" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Return / loss</text>
+  <text x="380" y="92" text-anchor="middle" font-size="14" fill="#1b1b1a" font-style="italic">r(t+1),  L(t+1)</text>
+  <text x="380" y="116" text-anchor="middle" font-size="12" fill="#52514e">of our own position</text>
+
+  <rect x="550" y="40" width="200" height="96" rx="3" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.5"/>
+  <text x="650" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">Risk</text>
+  <text x="650" y="92" text-anchor="middle" font-size="14" fill="#1b1b1a" font-style="italic">ρ(L)</text>
+  <text x="650" y="116" text-anchor="middle" font-size="12" fill="#52514e">volatility, VaR, ES</text>
+
+  <!-- arrows -->
+  <line x1="212" y1="88" x2="276" y2="88" stroke="#52514e" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="244" y="30" text-anchor="middle" font-size="12" fill="#52514e">sensitivity</text>
+  <text x="244" y="18" text-anchor="middle" font-size="12" fill="#52514e" font-weight="600">mapping</text>
+  <line x1="482" y1="88" x2="546" y2="88" stroke="#52514e" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="514" y="18" text-anchor="middle" font-size="12" fill="#52514e" font-weight="600">risk measure</text>
+  <text x="514" y="30" text-anchor="middle" font-size="12" fill="#52514e">statistic of L</text>
+
+  <!-- hedging annotation -->
+  <path d="M244,100 L244,170 L380,170" fill="none" stroke="#444444" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="250" y="190" font-size="12.5" fill="#444444" font-weight="600">Hedging changes the sensitivity (duration, FX exposure, beta, delta),</text>
+  <text x="250" y="205" font-size="12.5" fill="#444444">not the factor. Whether it worked shows up on the right.</text>
+</svg>

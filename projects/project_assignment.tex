@@ -1,0 +1,469 @@
+\documentclass[12pt, a4paper]{article}
+
+% ─── Encoding & Language ────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+% ─── Fonts ──────────────────────────────────────────────────────────────────
+\usepackage{lmodern}
+
+% ─── Mathematics ────────────────────────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+
+% ─── Layout & Spacing ───────────────────────────────────────────────────────
+\usepackage[
+top=2.5cm, bottom=2.5cm,
+left=2.8cm, right=2.8cm
+]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{parskip}          % space between paragraphs instead of indent
+
+% ─── Graphics & Colour ──────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage[dvipsnames, table]{xcolor}
+\definecolor{accentblue}{RGB}{0, 70, 127}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{rulegray}{RGB}{180, 180, 180}
+
+% ─── Tables ─────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+
+% ─── Code Listings ──────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstdefinestyle{Rstyle}{
+	language        = R,
+	backgroundcolor = \color{lightgray},
+	basicstyle      = \ttfamily\small,
+	keywordstyle    = \color{accentblue}\bfseries,
+	commentstyle    = \color{gray}\itshape,
+	stringstyle     = \color{BrickRed},
+	numbers         = left,
+	numberstyle     = \tiny\color{gray},
+	stepnumber      = 1,
+	numbersep       = 8pt,
+	frame           = single,
+	framerule       = 0.4pt,
+	rulecolor       = \color{rulegray},
+	breaklines      = true,
+	showstringspaces= false,
+	captionpos      = b,
+	aboveskip       = 8pt,
+	belowskip       = 4pt,
+	xleftmargin     = 12pt,
+	xrightmargin    = 4pt,
+}
+\lstset{style=Rstyle}
+
+% ─── Section Formatting ─────────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\section}
+{\large\bfseries\color{accentblue}}
+{\thesection}{1em}{}[{\color{rulegray}\titlerule[0.6pt]}]
+\titleformat{\subsection}
+{\normalsize\bfseries}
+{\thesubsection}{1em}{}
+\titleformat{\subsubsection}[runin]
+{\normalsize\bfseries\itshape}
+{\thesubsubsection}{0.5em}{}[.\quad]
+\titlespacing{\section}{0pt}{1.4em}{0.6em}
+\titlespacing{\subsection}{0pt}{1.0em}{0.3em}
+
+% ─── Enumitem (nicer lists) ──────────────────────────────────────────────────
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, topsep=4pt}
+
+% ─── Captions ───────────────────────────────────────────────────────────────
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+
+% ─── Callout / Tcolorbox ────────────────────────────────────────────────────
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{breakable}
+
+\newtcolorbox{questionbox}{
+	enhanced, breakable,
+	colback  = accentblue!6,
+	colframe = accentblue!60,
+	arc      = 3pt,
+	left     = 8pt, right = 8pt,
+	top      = 6pt, bottom = 6pt,
+	title    = {\small\bfseries Questions for Discussion},
+	fonttitle= \color{white},
+	coltitle = white,
+	attach boxed title to top left={yshift=-2mm, xshift=6pt},
+	boxed title style={colback=accentblue, arc=2pt},
+}
+
+\newtcolorbox{infobox}[1][]{
+	enhanced, breakable,
+	colback  = gray!8,
+	colframe = gray!40,
+	arc      = 3pt,
+	left     = 8pt, right = 8pt,
+	top      = 6pt, bottom = 6pt,
+	#1
+}
+
+% ─── Hyperlinks (load last) ──────────────────────────────────────────────────
+\usepackage[
+colorlinks = true,
+linkcolor  = accentblue,
+urlcolor   = accentblue,
+citecolor  = accentblue,
+]{hyperref}
+
+% ────────────────────────────────────────────────────────────────────────────
+\begin{document}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  TITLE PAGE
+	% ═══════════════════════════════════════════════════════════════════════════
+	\begin{titlepage}
+		\centering
+		\vspace*{2.5cm}
+		
+		{\Large\color{accentblue}\textsc{Group Project}} \\[0.5em]
+		{\LARGE\bfseries Quantitative Risk Management \\ \& Derivatives Pricing}
+		
+		\vspace{1.5em}
+		{\color{rulegray}\rule{0.6\linewidth}{0.6pt}}
+		\vspace{1.5em}
+		
+		\begin{infobox}[title={\small\bfseries General Information}, fonttitle=\normalfont\bfseries]
+			\begin{tabularx}{\linewidth}{@{} l X @{}}
+				\textbf{Instructor:}  & Stefan Vincenz \\[2pt]
+				\textbf{Date:}        & \today \\[2pt]
+				\textbf{Data Source:} & London Stock Exchange Group (LSEG) / Refinitiv Workspace \\[2pt]
+				\textbf{Software:}    & R (main); Python (bonus exercise) \\[2pt]
+				\textbf{Group Size:}  & 4–5 students \\[2pt]
+				\textbf{Deliverables:}& Written Report $+$ Code $+$ Presentation \\
+			\end{tabularx}
+		\end{infobox}
+		
+		\vspace{1.5em}
+		
+		\begin{infobox}[title={\small\bfseries Learning Objectives}, fonttitle=\normalfont\bfseries]
+			By completing this assignment, you will learn to:
+			\begin{enumerate}
+				\item Extract financial market data from LSEG Workspace.
+				\item Construct and clean financial return series.
+				\item Estimate and interpret ARMA models for the conditional mean.
+				\item Diagnose volatility clustering in financial return data.
+				\item Estimate and evaluate GARCH-family models for the conditional variance.
+				\item Generate volatility forecasts and assess risk implications via Value-at-Risk.
+			\end{enumerate}
+		\end{infobox}
+		
+		\vfill
+		{\small\color{gray} For internal use only — not for redistribution}
+	\end{titlepage}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  TABLE OF CONTENTS
+	% ═══════════════════════════════════════════════════════════════════════════
+	\tableofcontents
+	\newpage
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  ASSIGNMENT OVERVIEW
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section*{Assignment Overview}
+	\addcontentsline{toc}{section}{Assignment Overview}
+	
+	Each group selects \textbf{one} financial asset or index from LSEG Workspace and performs a full time-series modelling analysis of daily log-returns.
+	Groups must choose \emph{different} assets (first-come, first-served).
+	
+	\medskip
+	\noindent\textbf{Eligible assets} (Datastream ticker in parentheses):
+	
+	\begin{center}
+		\begin{tabular}{ll}
+			\toprule
+			\textbf{Asset Class} & \textbf{Tickers} \\
+			\midrule
+			Equity indices      & S\&P~500 (\texttt{S\&PCOMP}), FTSE~100 (\texttt{FTSE100}),  \\
+			 & Nikkei~225 (\texttt{JAPDOWA}), DAX (\texttt{DAXINDX}) \\
+			 & Euro Stoxx 50 (\texttt{DJES50I}), Mexico IPC (BOLSA) (\texttt{MXIPC35}) \\
+			Exchange rates      & EUR/USD (\texttt{TDEURSP}), JPY/USD (\texttt{	TDJPYSP}) \\
+			Government bonds    & US 10-Year Gov.\ Bond Index (\texttt{BMUS10Y}) \\
+			Commodities         & Crude Oil (\texttt{GSCLSPT}), Commodity Basket (\texttt{GSCITOT}) \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\medskip
+	\noindent\textbf{Sample workflow — connecting to LSEG Datastream:}
+	
+	\begin{lstlisting}[caption={Connecting to Datastream and downloading daily price data.}]
+		library(DatastreamDSWS2R)
+		
+		mydsws <- dsws$new()
+		
+		SPX.dta <- mydsws$timeSeriesListRequest(
+		instrument = "S&PCOMP",
+		datatype   = "RI",
+		startDate  = "2000-01-01",
+		endDate    = "2026-02-15",
+		frequency  = "D"
+		)
+	\end{lstlisting}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  PART 1 — DATA COLLECTION
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section{Part 1 — Data Collection \textnormal{\small(15\,\%)}}
+	
+	\subsection{Download Data}
+	
+	\begin{itemize}
+		\item Daily \textbf{closing prices} from LSEG Workspace.
+		\item Sample period: \textbf{at least 10 years} of consecutive trading days.
+		\item Use adjusted closing prices (i.e. RI) wherever applicable/possible.
+	\end{itemize}
+	
+	\subsection{Construct Log-Returns}
+	
+	Compute daily log-returns as
+	\[
+	r_t = \ln P_t - \ln P_{t-1},
+	\]
+	and produce the following plots:
+	\begin{itemize}
+		\item Time series of $r_t$ (return series).
+		\item Time series of $r_t^2$ (squared returns — proxy for realised variance).
+		\item Histogram of $r_t$ (with a normal density overlay if desired).
+	\end{itemize}
+	
+	\subsection{Preliminary Statistics}
+	
+	Report the following descriptive statistics:
+	\begin{itemize}
+		\item Mean, variance, skewness, and excess kurtosis of $r_t$.
+		\item \textbf{Jarque–Bera test} for normality.
+		\item \textbf{Augmented Dickey–Fuller (ADF) test} for stationarity.
+		\item \textbf{Plot the autocorrelation function (ACF)} of $r_t$ and $r_t^2$.
+	\end{itemize}
+	
+	\begin{questionbox}
+		\begin{enumerate}
+			\item Which stylised facts of financial return series do you identify? Is there visual evidence of volatility clustering?
+			\item Interpret the Jarque–Bera and ADF test results. What are the implications for the remaining analysis?
+			\item What do the ACF plots of returns and squared returns reveal about the data?
+		\end{enumerate}
+	\end{questionbox}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  PART 2 — ARMA MODELLING
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section{Part 2 — ARMA Modelling \textnormal{\small(25\,\%)}}
+	
+	\subsection{Model Identification}
+	
+	Perform a grid search over ARMA$(p,q)$ specifications with $p,q \in \{0,\ldots,5\}$:
+	\begin{itemize}
+		\item Compare AIC and BIC across all feasible specifications.
+		\item Select the model that minimises AIC (or BIC, justify your choice).
+		\item Report the top models in a summary table.
+	\end{itemize}
+	
+	\subsection{Estimation}
+	
+	For the selected ARMA$(p^*,q^*)$ specification:
+	\begin{itemize}
+		\item Estimate the parameters (by maximum likelihood).
+		\item Report coefficient estimates, standard errors, $z$-statistics, and $p$-values.
+		\item Interpret each parameter.
+	\end{itemize}
+	
+	\subsection{Residual Diagnostics}
+	
+	After fitting the ARMA model, examine the residuals $\hat{\varepsilon}_t$:
+	\begin{itemize}
+		\item \textbf{Ljung–Box test} on $\hat{\varepsilon}_t$ — tests for remaining serial correlation.
+		\item \textbf{Ljung–Box test} on $\hat{\varepsilon}_t^2$ (or ARCH-LM test) — tests for conditional heteroskedasticity.
+		\item \textbf{Jarque–Bera test} on $\hat{\varepsilon}_t$ — tests for normality of residuals.
+		\item Show a Q--Q plot of residuals.
+	\end{itemize}
+	
+	\begin{questionbox}
+		\begin{enumerate}
+			\item Does the Ljung–Box test indicate that the ARMA model has removed all serial correlation? If not, revisit your choice of $p$.
+			\item Are the residuals approximately normally distributed?
+			\item Do the Ljung–Box test on $\hat{\varepsilon}_t^2$ (or ARCH-LM test) indicate heteroskedasticity? What does this imply for further modelling?
+		\end{enumerate}
+	\end{questionbox}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  PART 3 — GARCH MODELLING
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section{Part 3 — GARCH Modelling \textnormal{\small(35\,\%)}}
+	
+	\subsection{Baseline Model — GARCH(1,1) with Student-$t$ Innovations}
+	
+	Estimate the following GARCH(1,1) model:
+	\begin{align}
+		r_t &= \mu + \varepsilon_t, \qquad \varepsilon_t \mid \mathcal{F}_{t-1} \sim (0, h_t), \label{eq:mean}\\
+		h_t &= \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,h_{t-1}, \label{eq:var}
+	\end{align}
+	where the mean equation contains the ARMA terms from the previous section, and the innovations follow a \textbf{Student-$t$ distribution} to accommodate heavy tails.
+	
+	\medskip
+	\textbf{Discuss} the estimated parameters:
+	\begin{itemize}
+		\item \textbf{Persistence} $(\alpha + \beta)$: how quickly do volatility shocks decay?
+		\item \textbf{Long-run (unconditional) variance}:
+		\[
+		\bar{h} = \frac{\omega}{1 - \alpha - \beta}.
+		\]
+		\item \textbf{Stationarity condition}: verify that $\alpha + \beta < 1$.
+	\end{itemize}
+	
+	\subsection{Residual Diagnostics}
+	
+	Compute the standardised residuals $z_t = \hat{\varepsilon}_t / \hat{\sigma}_t$ and apply:
+	\begin{itemize}
+		\item \textbf{Ljung–Box test} on $z_t$ — residual autocorrelation.
+		\item \textbf{Ljung–Box test} on $z_t^2$ — residual variance dynamics.
+	\end{itemize}
+	
+	\begin{questionbox}
+		\begin{enumerate}
+			\item Does the GARCH(1,1) model adequately capture the variance dynamics (i.e.\ does the Ljung–Box test on $z_t^2$ fail to reject)?
+			\item If not, what extensions of the standard GARCH model might help (e.g.\ GJR-GARCH, EGARCH)?
+		\end{enumerate}
+	\end{questionbox}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  PART 4 — FORECASTING AND RISK
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section{Part 4 — Forecasting and Risk \textnormal{\small(15\,\%)}}
+	
+	\subsection{Volatility Forecast}
+	
+	\begin{itemize}
+		\item Produce a 1-day-ahead rolling forecast of conditional volatility $\hat{\sigma}_{t+1|t}$.
+		\item Plot the forecast series against a proxy for realised volatility.
+	\end{itemize}
+	
+	\subsection{Value-at-Risk (VaR)}
+	
+	The $\alpha$-level Value-at-Risk is the quantile of the return distribution such that losses exceed it with probability $\alpha$:
+	\[
+	\Pr(r_t < -\mathrm{VaR}_\alpha) = \alpha.
+	\]
+	\begin{itemize}
+		\item Compute the \textbf{1\%} and \textbf{5\%} dynamic VaR from the fitted GARCH model.
+		\item Count the number and fraction of days on which $r_t < \mathrm{VaR}_\alpha$ (\emph{exceedances}).
+		\item Compare the empirical exceedance rate with the nominal level $\alpha$.
+	\end{itemize}
+	
+	\begin{questionbox}
+		\begin{enumerate}
+			\item Are the empirical exceedance rates close to the nominal 1\% and 5\% levels?
+			\item Does the model over- or underestimate risk? What are the practical implications?
+		\end{enumerate}
+	\end{questionbox}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  DELIVERABLES
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section*{Deliverables}
+	\addcontentsline{toc}{section}{Deliverables}
+	
+	\subsection*{1.\enspace Written Report \normalfont\small(max.\ 15 pages)}
+	
+	The report must follow this structure:
+	\begin{enumerate}
+		\item Introduction
+		\item Data Description
+		\item ARMA Results
+		\item GARCH Results
+		\item Forecasting \& Value-at-Risk
+		\item Conclusion
+	\end{enumerate}
+	Include tables, diagnostic test results, plots, and clear interpretation throughout.
+	
+	\subsection*{2.\enspace Code Submission}
+	
+	\begin{itemize}
+		\item Fully reproducible — running the script must regenerate all results.
+		\item Clearly commented with section headers matching the report structure.
+		\item Include all data files in the submitted project folder.
+	\end{itemize}
+	
+	\subsection*{3.\enspace Presentation \normalfont\small(10 minutes)}
+	
+	Cover the following topics:
+	\begin{itemize}
+		\item Key results from each modelling stage.
+		\item Model selection and comparison.
+		\item Risk implications and lessons learned.
+	\end{itemize}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  EVALUATION CRITERIA
+	% ═══════════════════════════════════════════════════════════════════════════
+	\section*{Evaluation Criteria}
+	\addcontentsline{toc}{section}{Evaluation Criteria}
+	
+	\begin{center}
+		\begin{tabular}{lc}
+			\toprule
+			\textbf{Component} & \textbf{Weight} \\
+			\midrule
+			Part 1 — Data handling \& descriptive analysis & 15\,\% \\
+			Part 2 — ARMA modelling                        & 25\,\% \\
+			Part 3 — GARCH modelling                       & 35\,\% \\
+			Part 4 — Forecasting \& risk analysis          & 15\,\% \\
+			Code quality \& reproducibility                & 10\,\% \\
+			\midrule
+			\textbf{Total}                                 & \textbf{100\,\%} \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	% ═══════════════════════════════════════════════════════════════════════════
+	%  BONUS EXERCISE
+	% ═══════════════════════════════════════════════════════════════════════════
+	\newpage
+	\section*{Bonus Exercise — The Volatility Smile \normalfont\small(+5\,\% of overall grade, Python)}
+	\addcontentsline{toc}{section}{Bonus Exercise — The Volatility Smile (+5\% overall grade)}
+	
+	\begin{infobox}[colback=BrickRed!5, colframe=BrickRed!40,
+		title={\small Note}, fonttitle=\normalfont\bfseries]
+		This exercise must be completed in \textbf{Python} and submitted as a separate script.
+	\end{infobox}
+	
+	\medskip
+	
+	\begin{enumerate}
+		\item \textbf{Download option data} from LSEG for the S\&P~500 index:
+		\begin{itemize}
+			\item Pricing date: 2026-03-20.
+			\item Underlying price (Datatype: \texttt{PI}, Ticker: \texttt{S\&PCOMP}).
+			\item Strike prices: $K \in \{4125,\,5300,\,5930,\,\ldots,\,8800\}$ (see Table~\ref{tab:putoptions}).
+			\item Implied volatility for each option.
+		\end{itemize}
+		
+		\begin{table}[h!]
+			\centering
+			\include{BonusExerciseData}
+			\caption{Datastream put option tickers, expiration dates, and strike prices.\label{tab:putoptions}}
+		\end{table}
+		
+		\item \textbf{Compute} for each option:
+		\begin{itemize}
+			\item \emph{Moneyness}: $m = K / S_0$.
+			\item \emph{Time to maturity} (in years): $\tau = (\text{Expiration} - \text{Pricing date}) / 365$.
+		\end{itemize}
+		
+		\item \textbf{Plot} moneyness (horizontal axis) against implied volatility (vertical axis) and
+		interpret the resulting \emph{volatility smile} (or smirk).
+	\end{enumerate}
+	
+\end{document}

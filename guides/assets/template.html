@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="$lang$">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$if(pagetitle)$$pagetitle$$else$$title$$endif$</title>
+$for(css)$
+<link rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body class="$if(print)$print$endif$">
+<div class="layout">
+$if(toc)$$if(print)$$else$
+<nav id="TOC" aria-label="Contents">
+<p class="toc-title">Contents</p>
+$table-of-contents$
+</nav>
+$endif$$endif$
+<main>
+<header class="title-block">
+$if(course)$<p class="kicker">$course$</p>$endif$
+<h1 class="title">$title$</h1>
+$if(subtitle)$<p class="subtitle">$subtitle$</p>$endif$
+<p class="meta">$for(author)$$author$$sep$, $endfor$$if(date)$ · $date$$endif$</p>
+</header>
+$if(toc)$$if(print)$
+<nav id="TOC" aria-label="Contents">
+<p class="toc-title">Contents</p>
+$table-of-contents$
+</nav>
+$endif$$endif$
+$body$
+</main>
+</div>
+</body>
+</html>
