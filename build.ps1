@@ -15,9 +15,16 @@ $assets = Join-Path $out 'assets'
 $tmp    = Join-Path $out '_print'
 New-Item -ItemType Directory -Force $tmp | Out-Null
 
+$guideArgs   = @('--toc', '--toc-depth=3')
+# concept.md: its H1 becomes the title, no TOC, no page break per section
+$conceptArgs = @('--shift-heading-level-by=-1', '-M', 'compact=true', '-M', 'author=Dr. Simon Haller')
+# concept_overview.md: YAML front matter like the guides, no TOC, one page per block
+$overviewArgs = @()
 $guides = @(
-  @{ Src = 'quantriskmanagement.md'; Name = 'block1_qrm' },
-  @{ Src = 'hedging.md';             Name = 'block2_hedging' }
+  @{ Src = 'Guide_1_Quantitative_Risk_Measurement.md'; Name = 'block1_qrm';     Dir = $out;  Extra = $guideArgs },
+  @{ Src = 'Guide_2_Hedging_Strategies.md';            Name = 'block2_hedging'; Dir = $out;  Extra = $guideArgs },
+  @{ Src = 'concept.md';                               Name = 'concept';        Dir = $root; Extra = $conceptArgs },
+  @{ Src = 'concept_overview.md';                      Name = 'concept_overview'; Dir = $root; Extra = $overviewArgs }
 )
 
 if ($Case) {
@@ -36,7 +43,6 @@ $chrome = @(
 $common = @(
   '--from=markdown+tex_math_dollars+fenced_divs+pipe_tables',
   '--to=html5', '--standalone', '--embed-resources', '--mathml',
-  '--toc', '--toc-depth=3',
   "--template=$assets\template.html",
   "--css=$assets\style.css",
   "--lua-filter=$assets\guide.lua",
@@ -46,17 +52,18 @@ $common = @(
 Push-Location $root
 try {
   foreach ($g in $guides) {
-    $html = Join-Path $out "$($g.Name).html"
-    & pandoc $g.Src @common -o $html
+    $extra = $g.Extra
+    $html = Join-Path $g.Dir "$($g.Name).html"
+    & pandoc $g.Src @common @extra -o $html
     if ($LASTEXITCODE) { throw "pandoc failed for $($g.Src)" }
     Write-Host "HTML  $html"
 
     if (-not $NoPdf) {
       if (-not $chrome) { throw 'Chrome/Edge not found - use -NoPdf' }
       $printHtml = Join-Path $tmp "$($g.Name).html"
-      & pandoc $g.Src @common -M print=true -o $printHtml
+      & pandoc $g.Src @common @extra -M print=true -o $printHtml
       if ($LASTEXITCODE) { throw "pandoc (print) failed for $($g.Src)" }
-      $pdf = Join-Path $out "$($g.Name).pdf"
+      $pdf = Join-Path $g.Dir "$($g.Name).pdf"
       $chromeProfile = Join-Path $tmp 'chrome-profile'
       $uri = ([System.Uri]$printHtml).AbsoluteUri
       $chromeArgs = @('--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--no-first-run',

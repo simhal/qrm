@@ -3,8 +3,8 @@
 #
 # EUR 100m multi-asset allocation, base currency EUR, horizon one month.
 # All parameters are ILLUSTRATIVE assumptions (not market data). The script
-# computes every number quoted in quantriskmanagement.md and hedging.md and
-# writes the figures to guides/figures/.
+# computes every case number quoted in Guide_2_Hedging_Strategies.md (Block 1
+# uses no case) and writes the figures to guides/figures/.
 #
 # Base R only. Run from the project root:  Rscript case/case.R
 # =============================================================================

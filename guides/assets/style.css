@@ -149,12 +149,19 @@ div.solution { margin: .6rem 0 .9rem; border-top: 1px dashed var(--rule); paddin
   nav#TOC ul ul { display: none; }
   nav#TOC li { break-inside: avoid; }
   h1.title { font-size: 20pt; }
-  h2 { font-size: 15pt; break-before: page; margin-top: 0; }
+  /* Continuous flow like the original LaTeX render: units start on the same page,
+     separated by space and a rule. Add {.newpage} to an h2 to force a page break. */
+  h2 { font-size: 15pt; break-before: auto; margin-top: 2.2rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+  main > h2:first-of-type, h2.nobreak, body.compact h2 { border-top: none; padding-top: 0; }
+  h2.newpage { break-before: page; margin-top: 0; }
+  body.compact h2 { margin-top: 2rem; }
+  body.compact table { font-size: 9pt; }
+  body.compact pre { white-space: pre-wrap; overflow: visible; }
   h2, h3, h4 { break-after: avoid; }
-  figure, table, math[display="block"], .goals, .keyidea, .pitfalls, .reading, .note { break-inside: avoid; }
-  .exercise, .example { break-inside: avoid; }
-  .case { break-inside: auto; }
-  .pitfalls, .reading { break-before: avoid; }
+  /* Keep small items together; let long tables and boxes split instead of leaving half-empty pages */
+  figure, math[display="block"], .goals, .keyidea, .reading, .note, tr, li { break-inside: avoid; }
+  thead { display: table-header-group; }
+  table, .exercise, .example, .pitfalls, .case { break-inside: auto; }
   .box-label { break-after: avoid; }
   .box { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   details.solution > summary { list-style: none; }
