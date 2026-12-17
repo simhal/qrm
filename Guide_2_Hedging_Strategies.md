@@ -12,138 +12,312 @@ format:
 
 # Introduction
 
-**Guide 1 — Quantitative Risk Measurement** developed models for uncertain asset returns, portfolio dependence and diversification, Value-at-Risk (VaR), Expected Shortfall (ES), coherent risk measures and Euler risk contributions. These methods tell us **how much risk a portfolio carries and where it comes from**. This guide asks the next question: **how can selected exposures be changed, neutralized or transferred?**
+**Guide 1 — Quantitative Risk Measurement** developed models for asset returns, portfolio dependence and diversification, Value-at-Risk (VaR), Expected Shortfall (ES) and risk contributions. Guide 2 starts with the same asset-allocation portfolio and asks a practical question: **how can hedging change its return distribution and reduce selected risks?**
 
-The emphasis shifts from modelling returns to **risk-factor sensitivities, hedging instruments and residual risk**. We begin with factor mapping and a running EUR 100 million multi-asset portfolio; proceed through interest-rate, credit, currency and equity hedges; and conclude by comparing factor immunization, minimum-variance hedging and hedging against liabilities. Risk contributions from Guide 1 help identify exposures, but do not by themselves determine the appropriate hedge.
+We first express all asset returns in the portfolio currency (EUR), then separate local-market and exchange-rate returns. We therefore begin with currency hedging, before turning to interest-rate and credit-risk hedging, equity hedges, basis risk, and the evaluation of hedged portfolio risk. We use **modified duration (MDur)**, DV01, equity beta and option Greeks only where the corresponding instrument calls for them.
 
-This guide assumes the preceding lectures on bond and derivative pricing, no-arbitrage relationships, forwards, futures, options and elementary statistics. Concepts are recalled where needed, rather than re-derived from first principles. Worked examples and exercises use deliberately simplified assumptions and can be solved with a non-programmable calculator. Values are illustrative, not market quotes or trading recommendations.
+The guide assumes prior lectures on derivative pricing, forwards, futures, swaps and options. Worked examples and exercises use stylized assumptions and can be solved with a non-programmable calculator. Values are illustrative, not market quotes.
 
-**Conventions.** Portfolio profit and loss is $\Delta V$; monetary loss is $L=-\Delta V$. When a portfolio's initial value is $V_0$, its relative loss is $L/V_0$. Interest-rate and credit-spread shocks are measured in decimal units ($1\text{ bp}=0.0001$). The DV01 of a conventional *long* fixed-rate bond is quoted as a positive magnitude of loss for a one-basis-point yield rise. Signed hedge quantities are positive for long and negative for short positions. **Immunizing a sensitivity does not guarantee that total portfolio volatility, VaR or ES will decrease.**
+**Conventions.** Returns are **simple holding-period returns** unless explicitly stated otherwise. The portfolio's base currency is EUR. For derivative positions whose initial value may be zero, a "hedge return" means the derivative's P&L divided by a specified **reference notional or initial portfolio value**—not the percentage return on its initial market value. Interest-rate and credit-spread shocks are measured in decimal units ($1\text{ bp}=0.0001$). The DV01 of a conventional long fixed-rate bond is the positive magnitude of the price loss for a one-basis-point yield rise.
+
+---
 
 # 1 From Risk Measurement to Hedging
 
 ::: {.goals}
-- Translate market-factor changes into approximate portfolio profit and loss.
-- Distinguish sensitivity, risk contribution and hedge objective.
-- Identify the factor exposures of a multi-asset portfolio without double-counting currency risk.
-- Contrast factor immunization, minimum-variance hedging and liability-based objectives.
+- Express portfolio returns in the portfolio currency and calculate portfolio risk from weights and return covariances.
+- Split foreign-asset returns into local-market and exchange-rate components.
+- Recognize why the exact FX return decomposition is nonlinear.
+- Explain what a hedge changes and distinguish risk reduction from eliminating a specific exposure.
 :::
 
 ::: {.keyidea}
-**A hedge modifies a portfolio's exposure to risk factors; it does not change the risk factors themselves.** Choosing a hedge starts with an objective: neutralize a sensitivity, reduce overall risk, limit a particular loss or match liabilities.
+**We hedge the risks in portfolio returns.** Start with the asset allocation, identify which market movements drive those returns, and then choose instruments to modify the exposures.
 :::
 
-## 1.1 From factor models to sensitivities
+## 1.1 The running EUR 100 million portfolio
 
-Guide 1 introduced factor models of the form $\boldsymbol R=\boldsymbol\alpha+B\boldsymbol f+\boldsymbol\varepsilon$ and explained how factor exposures contribute to portfolio risk. For hedging, the practical question is how a **change in a market factor affects portfolio value**.
+Consider the following hypothetical asset allocation, with an initial market value of EUR 100 million. All portfolio returns are measured in **EUR**, even when a security is traded in another currency.
 
-Let $V=v(t,\boldsymbol Z)$ denote portfolio value as a function of factor levels $\boldsymbol Z$ (e.g. equity indices, exchange rates, interest rates and spreads). Over a short horizon, and ignoring time decay, coupon income and transaction costs, first-order revaluation gives
+| Asset class | Currency | EUR m | Weight | Equity | Rates | Credit spread | Default | FX |
+|---|---|---:|---:|:---:|:---:|:---:|:---:|:---:|
+| European equities | EUR | 20 | 20% | ☑ | ☐ | ☐ | ☐ | ☐ |
+| US equities | USD | 15 | 15% | ☑ | ☐ | ☐ | ☐ | ☑ |
+| Japanese equities | JPY | 5 | 5% | ☑ | ☐ | ☐ | ☐ | ☑ |
+| MSCI Emerging Markets equities | EM basket | 5 | 5% | ☑ | ☐ | ☐ | ☐ | ☑ |
+| EUR government bonds | EUR | 20 | 20% | ☐ | ☑ | ☐ | ☐ | ☐ |
+| US Treasury bonds | USD | 10 | 10% | ☐ | ☑ | ☐ | ☐ | ☑ |
+| European investment-grade bonds | EUR | 10 | 10% | ☐ | ☑ | ☑ | ☑ | ☐ |
+| European high-yield bonds | EUR | 5 | 5% | ☐ | ☑ | ☑ | ☑ | ☐ |
+| US investment-grade bonds | USD | 5 | 5% | ☐ | ☑ | ☑ | ☑ | ☑ |
+| US high-yield bonds | USD | 5 | 5% | ☐ | ☑ | ☑ | ☑ | ☑ |
+| **Total** | | **100** | **100%** | | | | | |
 
-$$
-\boxed{
-\Delta V_P\approx\boldsymbol\delta_P^\top\Delta\boldsymbol Z,
-\qquad\boldsymbol\delta_P=\nabla_{\boldsymbol Z}V.
-}
-$$
+**Risk-type checkboxes:** ☑ indicates a principal exposure explicitly considered in this guide; ☐ indicates that the risk is not separately modelled for that sleeve in this simplified example. *Rates* means changes in benchmark interest rates; *credit spread* means changes in market credit spreads; *default* means issuer credit-event risk. Even government bonds have some credit risk, and equity prices are influenced by rates and credit conditions—the table is a teaching-level classification, not a complete risk inventory. The FX checks assume unhedged foreign-currency exposure.
 
-The sensitivity $\delta_{P,j}$ is a signed value change **per unit change in factor $j$**. A second-order approximation adds $\tfrac12\Delta\boldsymbol Z^\top\Gamma\Delta\boldsymbol Z$. Different factors have different units: relative equity and FX changes are dimensionless, while rate and spread shocks are decimal yield changes.
+The listed currencies indicate the underlying economic currency exposure, not necessarily the exchange currency of a fund or ETF. We treat European equities as EUR-exposed and the emerging-market allocation as a diversified basket of local EM currency exposures. For illustrative interest-rate calculations later in this guide, assume MDur 7 for EUR government bonds, MDur 6 for US Treasuries, rate duration 5 for investment-grade bonds, and rate duration 4 for high-yield bonds. These are stylized inputs, not market estimates.
 
-If the columns of $H$ contain sensitivities of one signed unit of each hedge instrument, then
-
-$$
-\boxed{
-\boldsymbol\delta_{\mathrm{net}}=\boldsymbol\delta_P+H\boldsymbol h,
-\qquad
-\Delta V_{\mathrm{hedged}}\approx
-\boldsymbol\delta_{\mathrm{net}}^\top\Delta\boldsymbol Z.
-}
-$$
-
-**Factor immunization** targets selected components of $\boldsymbol\delta_{\mathrm{net}}$ (possibly zero). A **minimum-variance hedge** chooses $\boldsymbol h$ to minimize $\boldsymbol\delta_{\mathrm{net}}^\top\Sigma_Z\boldsymbol\delta_{\mathrm{net}}$ under a linear factor model, subject to any implementation constraints. These objectives are different because factor correlations may make an apparently unwanted exposure a useful diversifier.
-
-A sensitivity describes how value responds to a factor; a **risk contribution**, introduced in Guide 1, describes how an exposure contributes to an aggregate risk measure. A large sensitivity need not imply a large or positive risk contribution.
-
-## 1.2 The running EUR 100 million portfolio
-
-| Position | EUR m | Main factors for a EUR investor |
-|---|---:|---|
-| European equities | 25 | EUR equity market |
-| US equities | 20 | US equity market (local return), USD/EUR |
-| Emerging-market equities | 10 | EM equity market (local return), EM currency basket/EUR |
-| EUR government bonds | 20 | EUR yield curve; modified duration 7 |
-| US Treasury bonds | 15 | USD yield curve, USD/EUR; modified duration 6 |
-| EUR investment-grade corporates | 10 | EUR curve, credit spreads; rate duration 5, spread duration 5 |
-| **Total** | **100** | |
-
-Assume the US equity and Treasury exposures are unhedged in EUR terms. In a deliberately simple one-factor-per-market approximation, the portfolio's P&L (EUR million) is
+Let $R_i^{EUR}$ be the **simple EUR return** of asset class $i$ over one holding period, and $w_i$ its weight at the beginning of that period. As in Guide 1,
 
 $$
-\begin{aligned}
-\Delta V\approx {} &25X_{\mathrm{EqEU}}+20X_{\mathrm{EqUS}}+10X_{\mathrm{EqEM}}\\
-&+35X_{\mathrm{USD}}+10X_{\mathrm{EMFX}}\\
-&-190\Delta y_{\mathrm{EUR}}-90\Delta y_{\mathrm{USD}}-50\Delta s_{\mathrm{IG}}.
-\end{aligned}
+\boxed{R_P=\sum_{i=1}^{n}w_iR_i^{EUR}=\boldsymbol w^\top\boldsymbol R^{EUR}.}
 $$
 
-$X$ denotes a **local simple asset return or currency appreciation against EUR**, rather than a log return. The expression is **first-order**: it omits cross-products between local and currency returns, interim income, convexity and changes in sensitivities. The USD exposure of EUR 35m consists of US equities (20) **plus** Treasuries (15).
-
-| Factor | Approximate signed exposure | P&L for a positive 1% / 1 bp factor move |
-|---|---:|---:|
-| EUR equity return | +25m per unit | +EUR 0.25m for +1% |
-| US equity return | +20m per unit | +EUR 0.20m for +1% |
-| EM equity return | +10m per unit | +EUR 0.10m for +1% |
-| USD appreciation | +35m per unit | +EUR 0.35m for +1% |
-| EM currency appreciation | +10m per unit | +EUR 0.10m for +1% |
-| EUR yield | −190m per unit | −EUR 19,000 for +1 bp |
-| USD yield | −90m per unit | −EUR 9,000 for +1 bp |
-| EUR IG spread | −50m per unit | −EUR 5,000 for +1 bp |
-
-::: {.example title="A risk-off scenario"}
-Suppose EUR equities fall 10%, US equities fall 8% locally, EM equities fall 12% locally, the USD appreciates 3% against EUR, EM currencies depreciate 5%, EUR yields fall 30 bp, USD yields fall 40 bp, and EUR IG spreads widen 50 bp. Then
+The corresponding portfolio variance is
 
 $$
-\begin{aligned}
-\Delta V\approx {}&-2.50-1.60-1.20+1.05-0.50\\
-&+0.57+0.36-0.25=\boxed{-4.07\ \text{EUR m}}.
-\end{aligned}
+\boxed{\sigma_P^2=\boldsymbol w^\top\Sigma_R\boldsymbol w,}
 $$
 
-The loss is EUR 4.07m. Falling yields and an appreciating USD offset part of the equity loss. **Neutralizing rates and USD mechanically would remove that protection in this scenario.** That does not prove these exposures should remain open: liability hedging or a separate currency-risk limit may justify their removal.
+where $\Sigma_R$ is the covariance matrix of **EUR-denominated** asset returns. These equations provide the starting point for both risk measurement and hedging. They describe the return on the initial portfolio over the holding period, before external cash flows or rebalancing.
+
+## 1.2 Local-market returns and currency returns
+
+For foreign investments, the return in EUR reflects **two market movements**: the asset's return in its local currency and the change in that currency against EUR. Define $R_{FX,USD}$ as the simple return on the **EUR value of one USD** (positive when USD appreciates against EUR). Then for a US investment,
+
+$$
+\boxed{1+R_i^{EUR}=(1+R_i^{USD})(1+R_{FX,USD}).}
+$$
+
+Expanding the product,
+
+$$
+\boxed{R_i^{EUR}=R_i^{USD}+R_{FX,USD}+R_i^{USD}R_{FX,USD}.}
+$$
+
+This relationship is **exact for simple returns**. Its interaction term shows that even the first decomposition of portfolio returns is not quite linear. For small movements, however,
+
+$$
+R_i^{EUR}\approx R_i^{USD}+R_{FX,USD}.
+$$
+
+::: {.example title="Local return and currency return"}
+US equities gain 10% in USD, but the USD loses 5% against EUR. Their EUR return is
+
+$$
+(1+0.10)(1-0.05)-1=\boxed{4.5\%},
+$$
+
+rather than the 5% obtained by simply adding the returns. The approximation differs by the $-0.5$ percentage-point interaction term.
 :::
 
-## 1.3 Objectives before instruments
+In our portfolio, US equities (EUR 15m), US Treasuries (EUR 10m), US investment-grade bonds (EUR 5m) and US high-yield bonds (EUR 5m) have different **local-market risks**, but all are exposed to the USD. Their initial combined USD exposure is **EUR 35m**. Japanese equities add EUR 5m of JPY exposure, while the EUR 5m MSCI Emerging Markets sleeve introduces a basket of emerging-market currency exposures. Thus, currency risk cuts across asset classes.
 
-| Objective | Illustrative target | How success is assessed |
-|---|---|---|
-| Immunize one factor | $\delta_{\mathrm{EUR\ rate}}^{\mathrm{net}}=0$ | Residual DV01 or key-rate DV01 |
-| Lower overall risk | Minimize $\operatorname{Var}(\Delta V)$ | Hedged portfolio volatility, VaR, ES |
-| Liability matching | Reduce asset–liability surplus sensitivity | Surplus DV01 / ALM loss distribution |
-| Preserve downside with upside | Buy an option-based hedge | Payoff floor, premium, tail risk |
-| Control benchmark exposure | Reduce beta from 1.0 to 0.5 | Residual beta and tracking error |
+The same idea will recur in fixed income: a bond's return responds to interest-rate changes and, for corporate bonds, credit-spread changes. These components are generally **approximations**, not exact additive return identities.
 
-**Hedging versus speculation.** Selling a bond future can be a hedge against an existing long-duration portfolio or a speculative short-duration position. A derivative's classification depends on the combined exposure and purpose, not its name. **Replication** is stronger than typical risk reduction: under ideal conditions a self-financing strategy replicates an entire contingent payoff, whereas factor immunization usually only cancels a local sensitivity.
+## 1.3 From portfolio returns to hedging
+
+A hedge adds a new position whose gains and losses partly offset a selected source of risk. If $R_H$ denotes the **P&L of one unit of hedge exposure, normalized by a specified reference notional**, we can write the hedged portfolio return as
+
+$$
+\boxed{R_{P,H}=R_P+hR_H,}
+$$
+
+where $h$ is the signed hedge exposure relative to the initial portfolio value. This is a return-accounting identity under a consistent normalization and an unchanged initial portfolio reference value; it does not mean that derivatives necessarily have a meaningful return on their own initial market value.
+
+Two common objectives are:
+
+- **Exposure hedging (immunization):** offset a specified source of risk, such as currency exposure, portfolio beta or interest-rate sensitivity.
+- **Risk-minimizing hedging:** choose the hedge to reduce a risk measure of the **combined portfolio**, such as volatility, VaR or ES.
+
+For a linear hedge and unconstrained variance minimization,
+
+$$
+\boxed{h^*=-\frac{\operatorname{Cov}(R_P,R_H)}{\operatorname{Var}(R_H)}.}
+$$
+
+The sign of $h^*$ determines whether the hedge is long or short. Importantly, **removing one exposure need not reduce total portfolio risk**: that exposure may previously have offset other losses.
+
+::: {.example title="A hedge can remove protection"}
+Suppose equity markets fall, while government-bond yields decline and the USD strengthens against EUR. Equity returns are negative, but long government bonds may benefit from the decline in yields and unhedged USD assets benefit from currency appreciation. A full rates or currency hedge could remove some of these gains in this scenario. Whether the hedge is useful therefore depends on the objective, including any liability or currency-risk limits.
+:::
+
+We will introduce the relevant instrument-specific quantities—**modified duration (MDur), DV01, beta and option Greeks**—when calculating hedges in the following chapters. We do not need a separate general portfolio-valuation model to establish the return-based framework.
 
 ::: {.exercise}
-**1A.** A EUR investor holds EUR 8m of US equities and EUR 12m of US Treasury bonds, both unhedged. (a) What is the first-order USD/EUR sensitivity? (b) What is the approximate P&L from a 4% USD depreciation, holding local asset values fixed? (c) If USD appreciation usually cushions equity losses, will a full currency hedge necessarily lower total portfolio volatility?
+**1A.** A EUR investor holds EUR 8m of US equities and EUR 12m of US Treasury bonds, with unchanged local-currency prices. (a) What is the combined initial USD exposure? (b) What happens to the EUR value if the USD depreciates 4%? (c) Would fully hedging USD necessarily reduce the overall portfolio volatility?
+
+**1B.** US equities rise 6% locally while USD depreciates 3% against EUR. Calculate the exact EUR return and compare it with the first-order approximation.
 
 ::: {.solution}
-(a) Exposure: EUR 20m per unit USD appreciation. (b) $20(-0.04)=-\text{EUR }0.80$m, a loss of EUR 0.80m. (c) No. Hedging removes FX variance *and* covariance effects; losing negative covariance with equities can increase total volatility.
+**1A.** (a) EUR 20m. (b) EUR $20\times(-0.04)=-0.80$m, because the local-currency prices are fixed. (c) Not necessarily: correlations with other returns matter.
+
+**1B.** $(1.06)(0.97)-1=0.0282=\boxed{2.82\%}$. The additive approximation is $6\%-3\%=3\%$, overstating the exact result by 0.18 percentage points.
 :::
 :::
 
 ::: {.pitfalls}
-- Confusing a factor's sensitivity with its contribution to portfolio risk. A large DV01 can have a small or negative Euler contribution.
-- Assuming an effective hedge must reduce *every* risk metric.
-- Treating first-order sensitivities as exact for large market moves.
+- Mixing local-currency returns with EUR-denominated portfolio returns.
+- Using log-return addition as if it were the exact identity for **simple** returns.
+- Double-counting the USD exposure in US equities and US Treasuries.
+- Assuming a factor-neutral hedge must reduce total portfolio risk.
+- Treating a futures contract's P&L divided by its initial market value as a useful return definition.
 :::
 
 ::: {.reading}
-Hull (2022), Chapter 3 (hedging with futures); McNeil, Frey and Embrechts (2015), risk-factor mapping and risk aggregation; Guide 1, Chapters 4–6.
+Guide 1, Chapters 2–4 and 6; Hull (2022), Chapter 3 (hedging with futures).
 :::
 
 ---
 
-# 2 Interest-Rate and Credit-Risk Hedging
+# 2 Foreign-Exchange Hedging and Cross-Hedging
+
+::: {.goals}
+- Aggregate foreign-currency exposure across asset classes.
+- Derive the appropriate FX forward rate from covered interest parity and the quote convention.
+- Explain hedge notional drift and currency basis risks.
+- Derive a minimum-variance cross-hedge ratio.
+:::
+
+::: {.keyidea}
+**An FX forward can neutralize a currency sensitivity, but its forward points are not an additional trading fee.** Cross-hedging uses an imperfectly related instrument and therefore leaves basis risk.
+:::
+
+## 2.1 Currency exposure and forward pricing
+
+
+## 2.1 Currency exposure and forward pricing
+
+Chapter 1 established that the EUR return of a foreign investment combines its local-market return and its FX return:
+
+$$
+1+R_i^{EUR}=(1+R_i^{local})(1+R_i^{FX}).
+$$
+
+**Currency hedging is therefore our first practical application of return decomposition.** We aim to offset some or all of the FX component while retaining the underlying local-market exposure. A fixed FX forward hedge exactly offsets a fixed foreign-currency cash amount at maturity; it does not perfectly hedge a security whose foreign-currency value changes over time.
+
+
+
+## 2.1 Currency exposure and forward pricing
+
+Chapter 1 established that the EUR return of a foreign investment combines its local-market return and its FX return:
+
+$$
+1+R_i^{EUR}=(1+R_i^{local})(1+R_i^{FX}).
+$$
+
+**Currency hedging is therefore our first practical application of return decomposition.** We aim to offset some or all of the FX component while retaining the underlying local-market exposure. A fixed FX forward hedge exactly offsets a fixed foreign-currency cash amount at maturity; it does not perfectly hedge a security whose foreign-currency value changes over time.
+
+### Covered interest parity
+
+Let $S$ denote the **EUR price of one foreign-currency unit** (EUR per USD, for example). Thus, an increase in $S$ represents an appreciation of the foreign currency against EUR.
+
+An FX forward can be replicated by borrowing one currency, exchanging it at the spot rate, and investing in the other currency. Under frictionless market conditions, the two strategies must deliver the same amount at maturity.
+
+![Covered Interest Parity](fx_forward_parity_square_annual_compounding.svg)
+
+Let $r_{EUR}$ and $r_{FC}$ denote **simple annualized interest rates**, and $T$ the time to maturity in years. Assuming the same accrual convention for both currencies, covered interest parity implies
+
+$$
+S(1+r_{EUR}T)=F(1+r_{FC}T).
+$$
+
+Solving for the forward exchange rate gives
+
+$$
+\boxed{
+F_{\mathrm{EUR/FC}}
+=S_{\mathrm{EUR/FC}}
+\frac{1+r_{EUR}T}{1+r_{FC}T}.
+}
+$$
+
+The market usually quotes **EUR/USD as USD per EUR**, the inverse of our $S$. In that market convention, invert both spot and forward quotes.
+
+::: {.example title="A USD forward"}
+
+Suppose the market EUR/USD spot quote is 1.10 USD/EUR, so
+
+$$
+S=\frac{1}{1.10}=0.90909\ \text{EUR per USD}.
+$$
+
+Let the annualized interest rates be $r_{EUR}=2\%$ and $r_{USD}=4\%$, with a maturity of $T=1$ year.
+
+The forward rate is
+
+$$
+F_{\mathrm{EUR\ per\ USD}}
+=0.90909\frac{1+0.02}{1+0.04}
+\approx\boxed{0.89161\ \text{EUR per USD}}.
+$$
+
+In the usual market quotation, this corresponds to
+
+$$
+\frac{1}{F}\approx\boxed{1.1216\ \text{USD per EUR}}.
+$$
+
+Selling USD forward therefore locks in fewer EUR per USD than today's spot rate. This forward discount reflects the interest-rate differential, not a separate transaction fee.
+
+For a three-month forward, the same formula applies with $T=0.25$:
+
+$$
+F=0.90909
+\frac{1+0.02(0.25)}{1+0.04(0.25)}
+\approx0.90459\ \text{EUR per USD}.
+$$
+
+The forward points are determined by the relative funding rates, while transaction costs, collateral requirements and possible cross-currency basis effects may affect actual market pricing.
+
+:::
+
+## 2.2 Choosing a currency hedge ratio
+
+The running portfolio has EUR 35m USD exposure: EUR 15m US equities, EUR 10m Treasuries, EUR 5m investment-grade bonds and EUR 5m high-yield bonds. Suppose the policy hedges all USD bond exposure and half the US equity exposure. At today's spot, the initial FX hedge is $10+5+5+0.5\times15=\text{EUR }27.5$m equivalent, which at EUR/USD 1.10 corresponds to **USD 30.25m sold forward**. The remaining first-order USD exposure is EUR 7.5m. The JPY and emerging-market currency exposures remain unhedged in this example.
+
+A fixed foreign-currency forward notional does not perfectly hedge a changing equity exposure indefinitely: changes in equity value modify its currency exposure. The hedge needs periodic rebalancing, and the forward's mark-to-market generates cash, collateral or settlement flows.
+
+## 2.3 Cross-hedging and residual FX risk
+
+Let $R_A$ be the return on the exposure to be hedged and $R_H$ the P&L return of a **long proxy hedge**, both defined on comparable reference notionals. If $h$ is the amount **sold short** per unit of exposure, the residual return is
+
+$$
+R_{\mathrm{res}}=R_A-hR_H.
+$$
+
+Minimizing its variance yields
+
+$$
+\boxed{h^*=\frac{\operatorname{Cov}(R_A,R_H)}{\operatorname{Var}(R_H)}
+=\rho\frac{\sigma_A}{\sigma_H}.}
+$$
+
+The theoretically eliminated fraction of variance is $\rho^2$ **for this unconstrained linear hedge and stable population moments**. If $\rho$ is negative, the minimum-variance position is a *long*, not short, hedge instrument under our convention. For a portfolio exposure $Q_A$ and hedge reference notional $Q_H$ per contract, the number sold is $N=h^*Q_A/Q_H$, provided the return normalizations and contract multipliers are consistent.
+
+::: {.example title="Proxy-currency hedge"}
+An exposure of EUR 10m has 12% volatility; a liquid proxy contract has 10% volatility; correlation is 0.8. With EUR 125,000 exposure-equivalent per contract,
+
+$$
+h^*=0.8\frac{0.12}{0.10}=0.96,\qquad
+N=0.96\frac{10{,}000{,}000}{125{,}000}=76.8.
+$$
+
+Short approximately **77 proxy contracts**. Variance reduction is $0.8^2=64\%$, leaving $12\%\sqrt{1-0.64}=7.2\%$ volatility for the **original exposure**, under the same assumptions. This residual is **basis risk**; it does not disappear merely because the original currency exposure is fully notionally covered.
+:::
+
+::: {.exercise}
+**2A.** The EUR/USD spot quote is 1.10 USD/EUR, $r_{EUR}=2\%$, $r_{USD}=4\%$, and maturity is three months. Find the forward quoted in USD/EUR. What is the approximate contractual USD amount sold forward to hedge a EUR 5m-equivalent USD exposure at today's spot?
+
+::: {.solution}
+$S=1/1.10$ EUR/USD, $F=S e^{(0.02-0.04)0.25}=0.90456$ EUR/USD; invert to get **1.1055 USD/EUR**. Today's USD exposure is $\text{EUR }5\text{m}\times1.10=\mathbf{USD\ 5.5m}$, so sell USD 5.5m forward (assuming a 100% initial sensitivity hedge).
+:::
+:::
+
+::: {.pitfalls}
+- Using the wrong exchange-rate quote orientation or interest-rate sign in covered interest parity.
+- Calling forward points a separate bank fee or interpreting them as a guaranteed economic loss.
+- Treating an equity FX hedge as self-adjusting when underlying equity values change.
+- Applying $\rho^2$ hedge effectiveness without first confirming the linear minimum-variance assumptions.
+:::
+
+::: {.reading}
+Hull (2022), Chapters 3 (futures hedging, basis and cross-hedging) and foreign-exchange forward sections; Guide 1, Chapters 3–4 and 6.
+:::
+
+---
+
+# 3 Interest-Rate and Credit-Risk Hedging
 
 ::: {.goals}
 - Distinguish a bond's yield-to-maturity from the yield curve used to value its cash flows.
@@ -154,12 +328,12 @@ Hull (2022), Chapter 3 (hedging with futures); McNeil, Frey and Embrechts (2015)
 :::
 
 ::: {.keyidea}
-**Matching an aggregate duration neutralizes one approximation to interest-rate risk, not the entire bond portfolio.** Yield-curve shape, spread movements, defaults, convexity and futures delivery options create distinct residual exposures.
+**Modified duration measures the first-order response of a bond's return to a yield change.** Matching its monetary equivalent for a hedge neutralizes one approximation to interest-rate risk, not the entire bond portfolio. Yield-curve shape, spread movements, defaults, convexity and futures delivery options create distinct residual exposures.
 :::
 
-## 2.1 Bond prices, duration and the yield curve
+## 3.1 Bond returns, duration and the yield curve
 
-A fixed-income claim is a sequence of dated cash flows. A simplified bond price based on one yield-to-maturity $y$, with compatible annual compounding, is
+Having separated local returns from currency returns, we now examine a second source of portfolio risk: how **bond returns respond to changes in yields and credit spreads**. A fixed-income claim is a sequence of dated cash flows. A simplified bond price based on one yield-to-maturity $y$, with compatible annual compounding, is
 
 $$
 P(y)=\sum_{i=1}^{n}\frac{CF_i}{(1+y)^{t_i}}.
@@ -167,35 +341,35 @@ $$
 
 A **yield-to-maturity** is the internal rate of return of a bond's promised cash flows; it is not the same object as the collection of maturity-specific discount rates that forms a **zero-coupon yield curve**. Curve shifts may change level, slope or curvature.
 
-Modified duration and price convexity under the selected yield convention are
+Modified duration (**MDur**) and price convexity under the selected yield convention are
 
 $$
-D_{\mathrm{mod}}=-\frac1P\frac{\partial P}{\partial y},
+\mathrm{MDur}=-\frac1P\frac{\partial P}{\partial y},
 \qquad
 C=\frac1P\frac{\partial^2P}{\partial y^2}.
 $$
 
-For a small yield change,
+For a small yield change, the **bond return** is approximately
 
 $$
-\boxed{\Delta P\approx-PD_{\mathrm{mod}}\Delta y+\tfrac12 PC(\Delta y)^2.}
+\boxed{R_{\mathrm{bond}}\approx-\mathrm{MDur}\,\Delta y+\tfrac12 C(\Delta y)^2.}
 $$
 
-The **dollar duration** $DD=PD_{\mathrm{mod}}$ is the positive loss sensitivity of a conventional long fixed-rate bond for a unit yield rise. Its **DV01** is $DD\times10^{-4}$ in currency per basis point; the corresponding *signed* price change for a +1 bp shock is approximately $-\mathrm{DV01}$.
+This is the natural return-based description of interest-rate risk. To size a real futures or swap position, we also need the monetary sensitivity: **dollar duration** $DD=P\,\mathrm{MDur}$ and **DV01** $=P\,\mathrm{MDur}\times10^{-4}$, in currency per basis point. For a conventional long bond, a +1 bp yield rise produces approximately **$-\mathrm{DV01}$** of P&L. DV01 means *Dollar Value of One Basis Point* (the currency need not actually be USD).
 
-For a EUR 20m government-bond sleeve with duration 7, DV01 is EUR 14,000/bp. The EUR 10m corporate sleeve in the running portfolio, with rate duration 5, adds EUR 5,000/bp. Hence total EUR benchmark-rate DV01 is **EUR 19,000/bp**. Credit-spread DV01 is accounted for separately.
+For a EUR 20m government-bond sleeve with MDur 7, the return for a +40 bp yield shock is approximately $-7(0.004)=-2.8\%$, or EUR $-0.56$m. Its DV01 is EUR 14,000/bp. The EUR 10m investment-grade sleeve, with assumed rate duration 5, adds EUR 5,000/bp; the EUR 5m high-yield sleeve, with assumed rate duration 4, adds EUR 2,000/bp. Hence total EUR benchmark-rate DV01 is **EUR 21,000/bp**. Credit-spread sensitivities are accounted for separately. US bonds have USD yield-curve exposures and are not included in this EUR-rate DV01.
 
-## 2.2 Parallel and Nonparallel Curve Hedges
+## 3.2 Parallel and nonparallel curve hedges
 
-To distinguish nonparallel curve movements, take factor shocks $\Delta\boldsymbol y=(\Delta y_{2Y},\Delta y_{5Y},\Delta y_{10Y})^\top$. Let $\boldsymbol{DD}$ collect *positive* key-rate dollar-duration magnitudes using a specified bumping/interpolation convention:
+Interest rates at different maturities need not move together. Rather than use just one yield change, approximate the bond return by several tenor-specific changes:
 
 $$
-\boxed{\Delta P\approx-\boldsymbol{DD}^\top\Delta\boldsymbol y.}
+\boxed{R_{\mathrm{bond}}\approx-\sum_j\mathrm{KRD}_j\,\Delta y_j,}
 $$
 
-A parallel shift sets each key-rate change equal. A steepening or flattening changes different maturities differently. Level, slope and curvature can serve as alternative curve-factor representations. An aggregate DV01 cannot identify which part of the curve generates a given loss.
+where $\mathrm{KRD}_j$ is the **key-rate duration** for tenor $j$, defined using a specified curve-bumping convention. Multiplying by the bond's market value converts each term into monetary P&L for hedge sizing. A parallel shift sets each key-rate change equal. A steepening or flattening changes different maturities differently. Level, slope and curvature can serve as alternative curve-factor representations. An aggregate DV01 cannot identify which part of the curve generates a given loss.
 
-## 2.3 Hedging duration with futures and swaps
+## 3.3 Hedging duration with futures and swaps
 
 If a futures contract has price-equivalent DV01 $d_F>0$, short approximately
 
@@ -203,7 +377,7 @@ $$
 N_{\mathrm{short}}=\frac{\mathrm{DV01}_P}{d_F}
 $$
 
-contracts for a first-order parallel-shift hedge. For example, a EUR rate DV01 of EUR 19,000 and a hypothetical futures-equivalent DV01 of EUR 104 imply $19{,}000/104=182.69$: **short about 183 contracts**.
+contracts for a first-order parallel-shift hedge. For example, a EUR rate DV01 of EUR 21,000 and a hypothetical futures-equivalent DV01 of EUR 104 imply $21{,}000/104=201.92$: **short about 202 contracts**.
 
 For a deliverable government-bond future, $d_F$ must reflect the **cheapest-to-deliver (CTD)** bond and the applicable conversion factor. A common first approximation is
 
@@ -215,30 +389,21 @@ with consistent contract units. A simple futures *price times modified duration*
 
 ### Swaps
 
-A **payer** interest-rate swap (pay fixed, receive floating) typically gains in value as rates rise and therefore offsets long fixed-rate bond duration. Size the swap by the **DV01 of the whole swap**, not merely the duration of the fixed leg unless the floating-leg effect is negligible under the chosen risk definition. If a 10-year payer swap supplies EUR 8,048 of offsetting DV01 per EUR 10m notional, a EUR 19,000 portfolio DV01 requires roughly $19{,}000/8{,}048\times\text{EUR }10\text{m}=\text{EUR }23.6\text{m}$ payer notional.
+A **payer** interest-rate swap (pay fixed, receive floating) typically gains in value as rates rise and therefore offsets long fixed-rate bond duration. Size the swap by the **DV01 of the whole swap**, not merely the duration of the fixed leg unless the floating-leg effect is negligible under the chosen risk definition. If a 10-year payer swap supplies EUR 8,048 of offsetting DV01 per EUR 10m notional, a EUR 21,000 portfolio DV01 requires roughly $21{,}000/8{,}048\times\text{EUR }10\text{m}=\text{EUR }26.1\text{m}$ payer notional.
 
-## 2.4 Key-rate immunization
+## 3.4 Key-rate immunization
 
-A parallel curve shift is a one-dimensional approximation. Let $\boldsymbol k_P$ be a vector of *signed P&L sensitivities* to selected tenor movements, and $K_H$ the matrix of those sensitivities per signed hedge contract. An exactly immunized set of tenors satisfies
+A parallel duration hedge offsets only the response to a parallel yield move. To address **nonparallel changes**, match the portfolio's key-rate DV01 at several tenors with appropriately selected instruments.
 
-$$
-\boxed{\boldsymbol k_P+K_H\boldsymbol h=\boldsymbol0.}
-$$
+For example, if the portfolio loses EUR 8,000 for a +1 bp move at five years and EUR 12,000 for the same move at ten years, the hedge needs offsetting gains of EUR 8,000/bp and EUR 12,000/bp, respectively. Matching the sum of those two figures alone would not ensure matching at both maturities.
 
-A single future generally cannot immunize all key rates. If there are more independent exposures than hedge instruments, one may instead minimize a covariance-weighted residual:
-
-$$
-\min_{\boldsymbol h}(\boldsymbol k_P+K_H\boldsymbol h)^\top
-\Sigma_y(\boldsymbol k_P+K_H\boldsymbol h).
-$$
-
-This is a *minimum-variance yield-curve hedge*, not exact factor immunization. Duration neutrality can also fail when curves move substantially, because durations and convexities change.
+With too few hedge instruments, exact key-rate matching may be impossible. One can then choose positions that minimize the variance of the **remaining yield-driven portfolio return**, using the covariance of yield changes. This is a *minimum-variance curve hedge*, not exact immunization. Both approaches are local approximations: duration and convexity change when yields move.
 
 ::: {.example title="A two-tenor immunization"}
 Suppose a portfolio loses EUR 8,000 for a +1 bp move at 5 years and EUR 12,000 for +1 bp at 10 years. One **long** five-year bond future loses EUR 100 for a +1 bp five-year yield rise, while one **long** ten-year bond future loses EUR 150 for a +1 bp ten-year yield rise. Assuming negligible cross-sensitivities, **short 80 contracts of each** offsets the portfolio's negative rate sensitivities. Always establish the instrument's P&L sign before interpreting a contract ratio.
 :::
 
-## 2.5 Credit spreads, defaults and credit hedges
+## 3.5 Credit spreads, defaults and credit hedges
 
 A useful **approximate** corporate-yield decomposition is
 
@@ -246,11 +411,13 @@ $$
 y_{\mathrm{corp}}\approx y_{\mathrm{benchmark}}+s.
 $$
 
-Changes in benchmark yields and credit spreads are different risk factors. Under a more general pricing model, define positive dollar rate and spread durations separately:
+Changes in benchmark yields and credit spreads affect the **bond return** separately. If $\mathrm{MDur}_r$ is its rate duration and $\mathrm{SDur}$ its spread duration, then
 
 $$
-\boxed{\Delta P\approx-DD_r\Delta r-DD_s\Delta s.}
+\boxed{R_{\mathrm{bond}}\approx-\mathrm{MDur}_r\Delta r-\mathrm{SDur}\Delta s.}
 $$
+
+For hedge sizing, multiply by the bond's value $P$ to obtain $\Delta P\approx-P\,\mathrm{MDur}_r\Delta r-P\,\mathrm{SDur}\Delta s$. This is a first-order mark-to-market approximation, not a model of discrete default losses.
 
 A bond can lose value when its spread widens **without defaulting**. Its spread incorporates expected credit losses, compensation for bearing credit risk, liquidity and other market effects. Default losses, modelled with discrete indicators in Chapter 5 of Guide 1, are related but distinct. A government-bond future primarily targets the government/risk-free curve component, not the issuer's credit spread.
 
@@ -273,7 +440,7 @@ $$
 =\boxed{-\text{EUR }0.50\text{m}}.
 $$
 
-The US-yield and EUR/USD exposures are distinct even though they belong to one security. The exact EUR return also contains an interaction between local-asset and FX returns.
+The US-yield and EUR/USD exposures are distinct even though they belong to one security. As in Chapters 1 and 2, their exact combination includes a return interaction: $(1-0.03)(1-0.02)-1=-4.94\%$, rather than the first-order $-5\%$.
 :::
 
 ### Credit derivatives and residual risk
@@ -281,18 +448,18 @@ The US-yield and EUR/USD exposures are distinct even though they belong to one s
 A single-name CDS can transfer certain defined credit-event risks of a reference entity, subject to contract terms, maturity, recovery and counterparty considerations. CDS indices (e.g. iTraxx or CDX) can hedge broad market credit-spread exposure but leave **issuer, sector, maturity, recovery and spread-basis risks**. Neither the absence of a perfect single-name contract nor the use of a CDS index implies that credit risk can only be measured; rather, exposure can sometimes be partially reduced with a proxy hedge.
 
 ::: {.exercise}
-**2A.** A EUR 20m government-bond portfolio has modified duration 7. Compute its DV01 and first-order P&L if yields increase 40 bp.
+**3A.** A EUR 20m government-bond portfolio has modified duration 7. Compute its DV01 and first-order P&L if yields increase 40 bp.
 
-**2B.** A EUR 5m corporate-bond position has rate duration 4 and spread duration 3.5. The benchmark yield falls 20 bp while the spread widens 60 bp. Compute the rate and spread contributions separately and their total.
+**3B.** A EUR 5m corporate-bond position has rate duration 4 and spread duration 3.5. The benchmark yield falls 20 bp while the spread widens 60 bp. Compute the rate and spread contributions separately and their total.
 
-**2C.** A EUR 5m long-duration bond sleeve has duration 5. One conventional *long* bond-futures contract loses EUR 125 for a +1 bp rise in the relevant yield. How many contracts and in which direction neutralize the parallel-rate DV01?
+**3C.** A EUR 5m long-duration bond sleeve has duration 5. One conventional *long* bond-futures contract loses EUR 125 for a +1 bp rise in the relevant yield. How many contracts and in which direction neutralize the parallel-rate DV01?
 
 ::: {.solution}
-**2A.** $\mathrm{DV01}=20{,}000{,}000(7)(0.0001)=\text{EUR }14{,}000/\mathrm{bp}$. The first-order P&L is $-20(7)(0.004)=\boxed{-\text{EUR }0.56\text{m}}$.
+**3A.** $\mathrm{DV01}=20{,}000{,}000(7)(0.0001)=\text{EUR }14{,}000/\mathrm{bp}$. The first-order P&L is $-20(7)(0.004)=\boxed{-\text{EUR }0.56\text{m}}$.
 
-**2B.** Rate P&L: $-5(4)(-0.002)=+\text{EUR }0.040\text{m}$. Spread P&L: $-5(3.5)(0.006)=-\text{EUR }0.105\text{m}$. Total: $\boxed{-\text{EUR }0.065\text{m}}$.
+**3B.** Rate P&L: $-5(4)(-0.002)=+\text{EUR }0.040\text{m}$. Spread P&L: $-5(3.5)(0.006)=-\text{EUR }0.105\text{m}$. Total: $\boxed{-\text{EUR }0.065\text{m}}$.
 
-**2C.** Portfolio DV01 is $5{,}000{,}000(5)10^{-4}=\text{EUR }2{,}500/\mathrm{bp}$. The hedge is **short 20 futures**. Curve, spread, basis and convexity risk may remain.
+**3C.** Portfolio DV01 is $5{,}000{,}000(5)10^{-4}=\text{EUR }2{,}500/\mathrm{bp}$. The hedge is **short 20 futures**. Curve, spread, basis and convexity risk may remain.
 :::
 :::
 
@@ -307,104 +474,6 @@ A single-name CDS can transfer certain defined credit-event risks of a reference
 
 ::: {.reading}
 Hull (2022), bond futures, swaps, duration and convexity; Hull (2018), market and credit risk; Guide 1, Chapters 4–6.
-:::
-
----
-
-# 3 Foreign-Exchange Hedging and Cross-Hedging
-
-::: {.goals}
-- Aggregate foreign-currency exposure across asset classes.
-- Derive the appropriate FX forward rate from covered interest parity and the quote convention.
-- Explain hedge notional drift and currency basis risks.
-- Derive a minimum-variance cross-hedge ratio.
-:::
-
-::: {.keyidea}
-**An FX forward can neutralize a currency sensitivity, but its forward points are not an additional trading fee.** Cross-hedging uses an imperfectly related instrument and therefore leaves basis risk.
-:::
-
-## 3.1 Currency exposure and forward pricing
-
-For a EUR investor, let $S$ denote **EUR per one unit of foreign currency** (for example, EUR per USD). If an asset has foreign-currency value $A^{FC}$, its EUR value is $V^{EUR}=SA^{FC}$. The exact gross return identity is
-
-$$
-1+R_{\mathrm{EUR}}=(1+R_{\mathrm{local}})(1+R_{\mathrm{FX}}),
-$$
-
-and hence $R_{\mathrm{EUR}}\approx R_{\mathrm{local}}+R_{\mathrm{FX}}$ to first order.
-
-With continuously compounded domestic and foreign funding rates, frictionless **covered interest parity** gives
-
-$$
-\boxed{F_{\mathrm{EUR/FC}}=S_{\mathrm{EUR/FC}}e^{(r_{EUR}-r_{FC})T}.}
-$$
-
-The market usually quotes **EUR/USD as USD per EUR**, the inverse of our $S$. In that market convention, invert both spot and forward quotes.
-
-::: {.example title="A USD forward"}
-If the market EUR/USD quote is 1.10 USD/EUR, $S=1/1.10=0.90909$ EUR/USD. Let $r_{EUR}=2\%$, $r_{USD}=4\%$ and $T=1$ year. Then
-
-$$
-F_{\mathrm{EUR\ per\ USD}}=0.90909e^{-0.02}\approx0.89109\ \text{EUR/USD},
-$$
-
-or $1/F\approx1.1222$ **USD/EUR**.
-
-Selling USD forward locks in fewer EUR per USD than today's spot quote. The forward discount reflects the interest-rate differential (and, in real markets, possible funding/cross-currency basis effects). It is misleading to label this *automatically* as a 2% economic cost or loss: the relevant comparison depends on the return and funding benchmark, exposures and objective. Transaction costs and collateral costs are additional and distinct.
-:::
-
-## 3.2 How much to hedge?
-
-The running portfolio has EUR 35m USD exposure: EUR 20m equities and EUR 15m Treasuries. Suppose the policy hedges all Treasury currency exposure and half of the US equity currency exposure. At today's spot, the initial FX hedge is $15+0.5\times20=\text{EUR }25$m equivalent, which at EUR/USD 1.10 corresponds to **USD 27.5m sold forward**. The remaining first-order USD sensitivity is EUR 10m.
-
-A fixed foreign-currency forward notional does not perfectly hedge a changing equity exposure indefinitely: changes in equity value modify its currency exposure. The hedge needs periodic rebalancing, and the forward's mark-to-market generates cash, collateral or settlement flows.
-
-## 3.3 Minimum-variance cross-hedging
-
-Suppose an exposure has change $\Delta S$ and a *long* hedge instrument has change $\Delta F$, both expressed in comparable P&L units. A short hedge of size $h$ leaves
-
-$$
-\Delta\Pi=\Delta S-h\Delta F.
-$$
-
-Minimizing its variance yields
-
-$$
-\boxed{h^*=\frac{\operatorname{Cov}(\Delta S,\Delta F)}
-{\operatorname{Var}(\Delta F)}=\rho\frac{\sigma_S}{\sigma_F}.}
-$$
-
-The theoretically eliminated fraction of variance is $\rho^2$ **for this unconstrained linear hedge and stable population moments**. If $\rho$ is negative, the minimum-variance position is a *long*, not short, hedge instrument under our convention. For contracts worth $Q_F$ and underlying exposure $Q_A$, the number sold is $N=h^*Q_A/Q_F$ only when $h^*$ refers to **percentage changes** on exposure and hedge prices with compatible normalization.
-
-::: {.example title="Proxy-currency hedge"}
-An exposure of EUR 10m has 12% volatility; a liquid proxy contract has 10% volatility; correlation is 0.8. With EUR 125,000 exposure-equivalent per contract,
-
-$$
-h^*=0.8\frac{0.12}{0.10}=0.96,\qquad
-N=0.96\frac{10{,}000{,}000}{125{,}000}=76.8.
-$$
-
-Short approximately **77 proxy contracts**. Variance reduction is $0.8^2=64\%$, leaving $12\%\sqrt{1-0.64}=7.2\%$ volatility for the **original exposure**, under the same assumptions. This residual is **basis risk**; it does not disappear merely because the original currency exposure is fully notionally covered.
-:::
-
-::: {.exercise}
-**3A.** The EUR/USD spot quote is 1.10 USD/EUR, $r_{EUR}=2\%$, $r_{USD}=4\%$, and maturity is three months. Find the forward quoted in USD/EUR. What is the approximate contractual USD amount sold forward to hedge a EUR 5m-equivalent USD exposure at today's spot?
-
-::: {.solution}
-$S=1/1.10$ EUR/USD, $F=S e^{(0.02-0.04)0.25}=0.90456$ EUR/USD; invert to get **1.1055 USD/EUR**. Today's USD exposure is $\text{EUR }5\text{m}\times1.10=\mathbf{USD\ 5.5m}$, so sell USD 5.5m forward (assuming a 100% initial sensitivity hedge).
-:::
-:::
-
-::: {.pitfalls}
-- Using the wrong exchange-rate quote orientation or interest-rate sign in covered interest parity.
-- Calling forward points a separate bank fee or interpreting them as a guaranteed economic loss.
-- Treating an equity FX hedge as self-adjusting when underlying equity values change.
-- Applying $\rho^2$ hedge effectiveness without first confirming the linear minimum-variance assumptions.
-:::
-
-::: {.reading}
-Hull (2022), Chapters 3 (futures hedging, basis and cross-hedging) and foreign-exchange forward sections; Guide 1, Chapters 3–4 and 6.
 :::
 
 ---
@@ -436,7 +505,7 @@ $$
 \boxed{N_{\mathrm{short}}=(\beta-\beta^*)\frac{V_P}{V_F}.}
 $$
 
-For a EUR 25m European equity sleeve with beta 1 and Euro Stoxx future value EUR 55,000, targeting beta 0.5 requires $0.5\times25m/55{,}000=227.27$: **short approximately 227 contracts**.
+For the EUR 20m European equity sleeve with beta 1 and Euro Stoxx future value EUR 55,000, targeting beta 0.5 requires $0.5\times20m/55{,}000=181.82$: **short approximately 182 contracts**.
 
 For US equity index futures, the contract gain or loss is in USD. The *local equity-beta hedge* and the underlying portfolio's *EUR/USD currency hedge* are distinct. A short US equity future can offset local stock-market movements while leaving substantial EUR value sensitivity to USD appreciation or depreciation.
 
@@ -594,66 +663,64 @@ Hull (2022), Chapters 3 (basis risk and cross-hedging) and 19 (hedging in practi
 **Hedging effectiveness depends on the chosen objective.** A zero DV01 is successful interest-rate immunization, even if asset-only VaR increases; an effective minimum-variance hedge may deliberately retain nonzero DV01.
 :::
 
-## 6.1 Factor neutrality versus variance minimization
+## 6.1 Exposure neutrality versus variance minimization
 
-Return to the interest-rate/credit-spread example. Let
-
-$$
-\Delta V_P=-DD_r\Delta r-DD_s\Delta s.
-$$
-
-Suppose a hedge adds $+h\Delta r$ to P&L. Then
+Consider a corporate-bond position whose **return** responds to changes in the benchmark yield $\Delta r$ and credit spread $\Delta s$:
 
 $$
-\Delta V_H=-(DD_r-h)\Delta r-DD_s\Delta s.
+R_B\approx-\mathrm{MDur}_r\Delta r-\mathrm{SDur}\Delta s.
 $$
 
-- **Rate neutrality** sets $h=DD_r$.
-- **Minimum variance** sets
+Suppose a rate hedge contributes $+h\Delta r$ to the **return on the same initial portfolio value**. Then
 
 $$
-\boxed{h^*=DD_r+DD_s\frac{\operatorname{Cov}(\Delta r,\Delta s)}
-{\operatorname{Var}(\Delta r)}.}
+\boxed{R_{B,H}\approx-(\mathrm{MDur}_r-h)\Delta r-\mathrm{SDur}\Delta s.}
 $$
 
-When rate changes and spread changes are correlated, the objectives typically give different positions. The variance-minimizing position may intentionally leave a residual rate exposure to offset spread moves. The covariance term can have either sign; never assume a hedged factor was necessarily a diversifier or an amplifier.
-
-::: {.example title="Immunization can raise portfolio risk"}
-Suppose $DD_r=60$ and $DD_s=40$ (EUR m per unit decimal yield/spread), $\sigma_r=0.005$, $\sigma_s=0.010$, and $\rho_{r,s}=-0.5$ over the risk horizon. Then the factor covariance is $-0.5(0.005)(0.010)=-0.000025$, and
+A **rate-neutral hedge** sets $h=\mathrm{MDur}_r$. In contrast, the **minimum-variance hedge** is
 
 $$
-h^*=60+40\frac{-0.000025}{0.000025}=\boxed{20}.
+\boxed{h^*=\mathrm{MDur}_r+\mathrm{SDur}\frac{\operatorname{Cov}(\Delta r,\Delta s)}{\operatorname{Var}(\Delta r)}.}
 $$
 
-Rate-neutral hedging would set $h=60$, whereas variance minimization uses only $h=20$. Without hedging, the rate and spread P&L components partially offset each other: the rate risk contributes diversification. Eliminating the entire rate sensitivity can therefore *increase* the loss variance.
+The difference reflects the covariance of benchmark rates and spreads. If rate movements tend to offset spread losses, removing all rate exposure can make the combined return more volatile.
+
+::: {.example title="Immunization can increase risk"}
+Take $\mathrm{MDur}_r=6$, $\mathrm{SDur}=4$, one-month $\sigma_r=0.005$ (50 bp), $\sigma_s=0.010$ (100 bp), and correlation $\rho_{r,s}=-0.5$. Then
+
+$$
+h^*=6+4\left[-0.5\frac{0.010}{0.005}\right]=\boxed{2}.
+$$
+
+Rate neutrality requires $h=6$, while variance minimization gives $h=2$. With negatively correlated rate and spread changes, a residual rate exposure partly diversifies spread risk.
 :::
 
 ## 6.2 Comparing hedges using volatility, VaR and ES
 
-A transparent hedge comparison must evaluate the **combined portfolio**, not the standalone P&L of the hedge. The rate/spread example from Section 6.1 is simple enough to compare analytically, without relying on an external simulation file.
+An effective hedge is judged by the **return distribution of the combined portfolio**, not the isolated derivative P&L. Use the same example as in Section 6.1, with mean-zero, jointly normal changes in rates and spreads. Compare no hedge ($h=0$), rate neutrality ($h=6$), and minimum variance ($h=2$).
 
-Assume $DD_r=60$ and $DD_s=40$, with one-month rate-change volatility $50$ bp, spread-change volatility $100$ bp and correlation $-0.5$. Assume mean-zero, jointly Gaussian factor shocks. Compare three rate hedges: no hedge ($h=0$), rate immunization ($h=60$), and the minimum-variance hedge ($h=20$).
-
-For each choice, one-month monetary volatility is
+The one-month return volatility is
 
 $$
 \boxed{
-\sigma(h)=\sqrt{(h-DD_r)^2\sigma_r^2+DD_s^2\sigma_s^2
--2(h-DD_r)DD_s\operatorname{Cov}(\Delta r,\Delta s)}.
+\sigma(h)=\sqrt{(h-6)^2\sigma_r^2+4^2\sigma_s^2
+-2(h-6)4\operatorname{Cov}(\Delta r,\Delta s)}.
 }
 $$
 
-The following illustrative values follow from this formula and the normal-loss tail multipliers $z_{0.99}\approx2.326$ and $\phi(z_{0.975})/0.025\approx2.338$:
+Under the normal model with zero mean, relative $\mathrm{VaR}_{0.99}=2.326\sigma$ and $\mathrm{ES}_{0.975}\approx2.338\sigma$. Thus:
 
-| Hedge | $h$ | One-month volatility (EUR m) | 99% VaR (EUR m) | 97.5% ES (EUR m) |
+| Hedge | $h$ | One-month return volatility | 99% relative VaR | 97.5% relative ES |
 |---|---:|---:|---:|---:|
-| Unhedged | 0 | 0.361 | 0.839 | 0.843 |
-| Rate-neutral | 60 | 0.400 | 0.931 | 0.935 |
-| Minimum variance | 20 | 0.346 | 0.806 | 0.810 |
+| Unhedged | 0 | 3.61% | 8.39% | 8.43% |
+| Rate-neutral | 6 | 4.00% | 9.31% | 9.35% |
+| Minimum variance | 2 | 3.46% | 8.06% | 8.10% |
 
-**Rate immunization increases asset-only volatility and normal VaR/ES in this example.** The rate exposure previously offset some spread risk. By contrast, the minimum-variance hedge retains a carefully chosen residual rate exposure. These results depend on the assumed factor covariance; they do not justify retaining an exposure when liability matching, regulatory constraints or other mandates require its removal.
+If the position is worth EUR 10m, the unhedged one-month P&L volatility is approximately EUR 0.361m; its 99% VaR is approximately EUR 0.839m. Multiplying **relative risk by the initial market value** is all that is needed to move between return risk and monetary risk.
 
-For a **full multi-asset risk report**, use the EUR 100m portfolio from Chapter 1. Compare its unhedged and hedged factor sensitivities, simulated or modelled portfolio loss distributions, stress P&L, and marginal and component risk contributions as developed in Guide 1. A reproducible numerical comparison requires an explicitly specified joint scenario distribution and hedge-instrument pricing assumptions.
+**The rate-neutral hedge increases asset-only volatility and normal VaR/ES here**, because it removes the diversifying rate exposure. This does not imply that liability-matching or mandate-driven hedges are inappropriate.
+
+For the running EUR 100m asset allocation, a complete risk comparison would additionally require assumptions about the **joint distribution of its EUR-denominated asset returns** and hedge P&L. Without those assumptions, a precise before-and-after VaR or ES is not determined.
 
 ## 6.3 Risk reduction, hedge costs and implementation
 
@@ -673,10 +740,10 @@ $$
 subject to cost, liquidity and hedge-instrument constraints. This need not produce the same portfolio as the minimum-variance or rate-neutral hedge. Risk measurement and hedging remain coherent only when they refer to the same *economic objective*.
 
 ::: {.exercise}
-**6A.** A portfolio has rate and spread dollar-duration magnitudes of 60 and 40, respectively. Over one month, rate-change volatility is 50 bp and spread-change volatility is 100 bp; their correlation is **−0.5**. A hedge provides $+h\Delta r$ P&L. Calculate (a) the factor-neutral rate hedge and (b) the minimum-variance hedge. Explain the difference.
+**6A.** A bond sleeve has rate MDur 6 and spread duration 4. Over one month, rate-change volatility is 50 bp and spread-change volatility is 100 bp; their correlation is **−0.5**. A hedge contributes $+h\Delta r$ to the sleeve's return. Calculate (a) the rate-neutral hedge and (b) the minimum-variance hedge. Explain the difference.
 
 ::: {.solution}
-(a) $h=DD_r=60$. (b) $\operatorname{Cov}(\Delta r,\Delta s)/\operatorname{Var}(\Delta r)=\rho\sigma_s/\sigma_r=-0.5(0.01/0.005)=-1$. Thus $h^*=60+40(-1)=20$. The smaller minimum-variance hedge preserves some rate exposure because its P&L offsets the spread-driven P&L under the stated negative correlation.
+(a) $h=\mathrm{MDur}_r=6$. (b) $\operatorname{Cov}(\Delta r,\Delta s)/\operatorname{Var}(\Delta r)=\rho\sigma_s/\sigma_r=-0.5(0.01/0.005)=-1$. Thus $h^*=6+4(-1)=2$. The smaller hedge retains some rate exposure because it offsets spread-driven return fluctuations under the stated negative correlation.
 :::
 :::
 
@@ -697,25 +764,27 @@ Hull (2022), Chapters 3, 6, 19 and 29 (selected relevant sections); Hull (2018),
 
 | Concept | Formula / interpretation |
 |---|---|
-| First-order factor P&L | $\Delta V\approx\boldsymbol\delta^\top\Delta\boldsymbol Z$ |
-| Net hedge sensitivity | $\boldsymbol\delta_{\mathrm{net}}=\boldsymbol\delta_P+H\boldsymbol h$ |
-| Factor immunization | $A\boldsymbol\delta_{\mathrm{net}}=\boldsymbol0$ for the selected factors |
-| Linear minimum-variance hedge | $\min_{\boldsymbol h}\;\boldsymbol\delta_{\mathrm{net}}^\top\Sigma_Z\boldsymbol\delta_{\mathrm{net}}$ |
-| Duration and DV01 | $D_{\mathrm{mod}}=-P^{-1}\partial P/\partial y$, $\mathrm{DV01}=PD_{\mathrm{mod}}10^{-4}$ |
-| Bond price approximation | $\Delta P\approx-PD_{\mathrm{mod}}\Delta y+\tfrac12 PC(\Delta y)^2$ |
-| Futures duration hedge | Short approximately $\mathrm{DV01}_P/\mathrm{DV01}_{F}$ contracts, with matched units and signs |
-| Key-rate immunization | $\boldsymbol k_P+K_H\boldsymbol h=\boldsymbol0$ |
-| Rate/spread P&L | $\Delta P\approx-DD_r\Delta r-DD_s\Delta s$ |
-| Currency return identity | $1+R_{\mathrm{EUR}}=(1+R_{\mathrm{local}})(1+R_{\mathrm{FX}})$ |
-| FX forward, EUR per foreign unit | $F=Se^{(r_{\mathrm{EUR}}-r_{\mathrm{FC}})T}$ |
-| Linear cross-hedge ratio | $h^*=\operatorname{Cov}(\Delta S,\Delta F)/\operatorname{Var}(\Delta F)$ |
+| Simple EUR portfolio return | $R_P=\boldsymbol w^\top\boldsymbol R^{EUR}$ |
+| Portfolio variance | $\sigma_P^2=\boldsymbol w^\top\Sigma_R\boldsymbol w$ |
+| Foreign-asset return (exact) | $1+R^{EUR}=(1+R^{local})(1+R^{FX})$ |
+| Foreign-asset return (first order) | $R^{EUR}\approx R^{local}+R^{FX}$ |
+| Hedged portfolio return | $R_{P,H}=R_P+hR_H$ with agreed hedge-notional normalization |
+| Minimum-variance linear hedge | $h^*=-\operatorname{Cov}(R_P,R_H)/\operatorname{Var}(R_H)$ (signed long position) |
+| Modified duration (MDur) | $\mathrm{MDur}=-P^{-1}\partial P/\partial y$ |
+| Bond return approximation | $R_{bond}\approx-\mathrm{MDur}\,\Delta y+\tfrac12C(\Delta y)^2$ |
+| DV01 | $P\,\mathrm{MDur}\times10^{-4}$ (currency per bp) |
+| Futures duration hedge | Short approximately $\mathrm{DV01}_P/\mathrm{DV01}_F$ contracts, with matched units and signs |
+| Key-rate return approximation | $R_{bond}\approx-\sum_j\mathrm{KRD}_j\Delta y_j$ |
+| Rate and spread return | $R_{bond}\approx-\mathrm{MDur}_r\Delta r-\mathrm{SDur}\Delta s$ |
+| FX forward, EUR per foreign unit | $F=Se^{(r_{EUR}-r_{FC})T}$ |
+| Linear short cross-hedge ratio | $h^*=\operatorname{Cov}(R_A,R_H)/\operatorname{Var}(R_H)$ |
 | Cross-hedge variance reduction | $\rho^2$ under the unconstrained optimal linear hedge assumptions |
-| Index futures beta hedge | $N_{\mathrm{short}}=(\beta-\beta^*)V_P/V_F$ |
+| Index futures beta hedge | $N_{short}=(\beta-\beta^*)V_P/V_F$ |
 | Option local revaluation | $\Delta V\approx\delta\Delta S+\tfrac12\Gamma(\Delta S)^2+\nu\Delta\sigma+\Theta\Delta t$ |
-| Tracking error against benchmark | $\sqrt{(\beta-1)^2\sigma_B^2+\sigma_\varepsilon^2}$ under an orthogonal single-index residual |
+| Tracking error against benchmark | $\sqrt{(\beta-1)^2\sigma_B^2+\sigma_\varepsilon^2}$ for an orthogonal single-index residual |
 | Short-futures effective sale price | $F_1+b_2$, $b_2=S_2-F_2$ |
 
-**Typical calculator-based examination tasks:** identify hedgeable exposures; calculate DV01 and size futures/swap hedges; distinguish parallel from key-rate immunization; price a currency forward with correct quote orientation; derive a cross-hedge ratio and residual volatility; size index futures to reach a target beta; interpret protective puts and collars; estimate option P&L using Greeks; calculate futures basis, tracking error and remaining spread risk; and contrast factor-neutral, minimum-variance and liability-oriented hedges.
+**Typical calculator-based examination tasks:** calculate portfolio risk from EUR returns; decompose simple foreign-asset returns into local and FX components; calculate MDur, DV01 and size futures/swap hedges; distinguish parallel from key-rate immunization; price a currency forward with correct quote orientation; derive a cross-hedge ratio and residual volatility; size index futures to reach a target beta; interpret protective puts and collars; estimate option P&L using Greeks; calculate futures basis, tracking error and remaining spread risk; and contrast exposure-neutral, minimum-variance and liability-oriented hedges.
 
 # Literature
 
